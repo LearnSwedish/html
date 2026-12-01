@@ -39,8 +39,8 @@ mark{background:var(--yel);color:#10202f;padding:0 .18em;border-radius:6px}
 .meta{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
 .pill{font:600 14px/1 "Source Sans 3",sans-serif;background:#e8f1f9;color:#005b96;padding:8px 12px;border-radius:14px;white-space:nowrap}
 .next{font:600 15px/1 "Source Sans 3",sans-serif;min-height:44px;padding:0 16px;border-radius:22px;border:0;background:#005b96;color:#fff;cursor:pointer}
-.rule{margin-top:18px;display:flex;gap:12px;align-items:baseline;color:#e6f0f8;max-width:70ch}
-.rule strong{color:var(--yel);white-space:nowrap}
+.rule{margin-top:18px;color:#e6f0f8;max-width:70ch}
+.rule strong{color:var(--yel);white-space:nowrap;margin-right:.45em}
 .nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
 .scroll{overflow-x:auto;display:flex;gap:4px;padding:8px max(5vw,16px);max-width:1280px;margin:0 auto}
 .nav a{flex:none;color:var(--blue);text-decoration:none;font-weight:600;font-size:15px;padding:10px 12px;border-radius:8px;white-space:nowrap}
@@ -70,6 +70,13 @@ td:first-child{font-weight:600}
 .gold{margin-top:20px;background:var(--blue);color:#fff;border-radius:16px;padding:22px 24px;font-size:clamp(18px,2.2vw,22px)}
 .gold b{color:var(--yel)}
 footer{color:var(--soft);font-size:14px;text-align:center;padding:24px 16px 40px}
+.use.lead{border:2px solid var(--blue);padding:26px 26px 16px;margin-bottom:40px}
+.lead h2{font-size:clamp(26px,3vw,32px);flex-wrap:wrap}
+.badge{font:600 14px/1 "Source Sans 3",sans-serif;background:var(--yel);color:#10202f;padding:7px 11px;border-radius:12px;letter-spacing:0}
+.lead .ex{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}
+.oth{font-size:clamp(26px,3vw,32px);margin:0 0 4px}
+.oths{margin:0 0 18px;color:var(--soft)}
+@media(max-width:820px){.lead .ex{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.big{grid-template-columns:minmax(0,1fr)}.meta{flex-direction:row;justify-content:space-between;align-items:center}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding:10px 0;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 14px}.stack td::before{content:attr(data-l)": ";color:var(--soft);font-weight:400}}
 @media(prefers-reduced-motion:no-preference){.big{transition:opacity .25s}.big.fade{opacity:.15}}
@@ -80,7 +87,7 @@ footer{color:var(--soft);font-size:14px;text-align:center;padding:24px 16px 40px
 <header class="band hero">
   <div class="wrap">
     <h1><em style="font-style:normal;color:var(--yel)">för att</em> auf Deutsch erklärt</h1>
-    <p>Einer der nützlichsten Ausdrücke im Schwedischen. Die Grundbedeutung ist „um … zu“, aber <i>för att</i> hat noch einige andere Aufgaben. Wähle eine Verwendung, um einen typischen Satz zu sehen.</p>
+    <p>Einer der nützlichsten Ausdrücke im Schwedischen. Mit Abstand am häufigsten drückt <i>för att</i> einen <b style="color:#fff">Zweck</b> aus, „um … zu“: Die meisten Belege, denen du begegnest, sind von dieser Art. Die anderen Verwendungen sind deutlich seltener. Wähle eine Verwendung, um einen typischen Satz zu sehen.</p>
     <div class="tabs" role="tablist" id="tabs"></div>
     <div class="big" id="big" aria-live="polite">
       <div class="sv" id="bigSv"></div>
@@ -95,6 +102,9 @@ footer{color:var(--soft);font-size:14px;text-align:center;padding:24px 16px 40px
 
 <main class="band">
   <div class="wrap">
+    <div id="lead"></div>
+    <h2 class="oth">Weitere Verwendungen</h2>
+    <p class="oths">Seltener, aber wichtig zu kennen.</p>
     <div class="grid" id="uses"></div>
 
     <section class="sum" id="summary" style="margin-top:48px">
@@ -116,32 +126,35 @@ footer{color:var(--soft);font-size:14px;text-align:center;padding:24px 16px 40px
 {
 const U=[
  {id:"zweck",t:"Zweck",en:"um … zu",pat:"för att + Infinitiv (Grundform des Verbs)",
-  p:"Die häufigste Verwendung. Sie erklärt, <b>warum</b> jemand etwas tut.",
-  ex:[["Hon gick iväg [för att] handla.","Sie ging los, <b>um einzukaufen</b>."],["Jag går ut [för att] springa.","Ich gehe raus, <b>um zu laufen</b>."],["Han sparar pengar [för att] köpa en bil.","Er spart Geld, <b>um ein Auto zu kaufen</b>."],["Vi åkte till London [för att] träffa min syster.","Wir fuhren nach London, <b>um meine Schwester zu treffen</b>."],["Hon pluggade hela natten [för att] klara provet.","Sie lernte die ganze Nacht, <b>um die Prüfung zu bestehen</b>."]],
+  p:"Mit Abstand die häufigste Verwendung. Sie erklärt, <b>warum</b> jemand etwas tut.",
+  ex:[["Hon gick iväg [för att] handla.","Sie ging los, <b>um</b> ein<b>zu</b>kaufen."],["Jag går ut [för att] springa.","Ich gehe raus, <b>um zu</b> laufen."],["Han sparar pengar [för att] köpa en bil.","Er spart Geld, <b>um</b> ein Auto <b>zu</b> kaufen."],["Vi åkte till London [för att] träffa min syster.","Wir fuhren nach London, <b>um</b> meine Schwester <b>zu</b> treffen."],["Hon pluggade hela natten [för att] klara provet.","Sie lernte die ganze Nacht, <b>um</b> die Prüfung <b>zu</b> bestehen."]],
   note:"<b>Wortstellung:</b> Im Deutschen umrahmt <i>um … zu</i> den Rest: <i>um <u>ein Auto</u> zu kaufen</i>. Im Schwedischen stehen <i>för att</i> und das Verb zusammen, das Objekt folgt danach.<br><span class='ok'>✓</span> för att köpa en bil<br><span class='no'>✗</span> för att en bil köpa"},
  {id:"damit",t:"Neues Subjekt",en:"damit",pat:"för att + Subjekt + ska / skulle + Verb",
   p:"Wenn eine <b>andere</b> Person das Subjekt ist, folgt ein ganzer Nebensatz, wie bei <i>damit</i>. Schwedisch fügt meist <b>ska</b> (Präsens) oder <b>skulle</b> (Vergangenheit) hinzu.",
-  ex:[["Jag stänger fönstret [för att] det inte ska bli kallt.","Ich schließe das Fenster, <b>damit es nicht kalt wird</b>."],["Hon talade långsamt [för att] alla skulle förstå.","Sie sprach langsam, <b>damit alle es verstanden</b>."],["Vi gick tidigt [för att] barnen skulle hinna sova.","Wir gingen früh, <b>damit die Kinder genug Schlaf bekamen</b>."]],
+  ex:[["Jag stänger fönstret [för att] det inte ska bli kallt.","Ich schließe das Fenster, <b>damit</b> es nicht kalt wird."],["Hon talade långsamt [för att] alla skulle förstå.","Sie sprach langsam, <b>damit</b> alle es verstanden."],["Vi gick tidigt [för att] barnen skulle hinna sova.","Wir gingen früh, <b>damit</b> die Kinder genug Schlaf bekamen."]],
   note:"<b>Achtung:</b> Das Verb steht im schwedischen Nebensatz <b>nicht</b> am Ende. <i>inte</i> kommt vor das Verb: <i>för att det inte ska bli kallt</i>, nicht <i>för att det kallt bli ska</i>. Und <i>ska/skulle</i> wird nicht mit „soll/sollte“ übersetzt."},
  {id:"nicht",t:"Verneinter Zweck",en:"um nicht zu",pat:"för att inte + Infinitiv",p:"So sagt man, was jemand <b>vermeiden</b> will. <i>inte</i> steht direkt nach <i>för att</i>.",
-  ex:[["Hon gick tyst [för att] inte väcka honom.","Sie ging leise, <b>um ihn nicht zu wecken</b>."],["Jag skrev ner det [för att] inte glömma.","Ich schrieb es auf, <b>um es nicht zu vergessen</b>."],["Han tog paraplyet [för att] inte bli blöt.","Er nahm den Schirm, <b>um nicht nass zu werden</b>."]]},
+  ex:[["Hon gick tyst [för att] inte väcka honom.","Sie ging leise, <b>um</b> ihn nicht <b>zu</b> wecken."],["Jag skrev ner det [för att] inte glömma.","Ich schrieb es auf, <b>um</b> es nicht <b>zu</b> vergessen."],["Han tog paraplyet [för att] inte bli blöt.","Er nahm den Schirm, <b>um</b> nicht nass <b>zu</b> werden."]]},
  {id:"anleitung",t:"Anleitungen",en:"um … zu",pat:"för att + Infinitiv",p:"Auch wenn man erklärt, <b>wie</b> man ein Ziel erreicht. Niemand muss hier eine Absicht haben.",
-  ex:[["Så här gör du [för att] öppna dörren.","So machst du das, <b>um die Tür zu öffnen</b>."],["Tryck på knappen [för att] starta.","Drück auf den Knopf, <b>um zu starten</b>."],["Man behöver ett lösenord [för att] logga in.","Man braucht ein Passwort, <b>um sich anzumelden</b>."]]},
+  ex:[["Så här gör du [för att] öppna dörren.","So machst du das, <b>um</b> die Tür <b>zu</b> öffnen."],["Tryck på knappen [för att] starta.","Drück auf den Knopf, <b>um zu</b> starten."],["Man behöver ett lösenord [för att] logga in.","Man braucht ein Passwort, <b>um</b> sich an<b>zu</b>melden."]]},
  {id:"grund",t:"Grund",en:"weil",pat:"för att + Subjekt + Verb",p:"In der Umgangssprache kann <i>för att</i> auch <b>weil</b> bedeuten, genau wie <i>eftersom</i>.",
-  ex:[["Jag stannade hemma [för att] jag var sjuk.","Ich blieb zu Hause, <b>weil ich krank war</b>."],["Hon skrattade [för att] det var så roligt.","Sie lachte, <b>weil es so lustig war</b>."],["Varför kom du inte? – [För att] jag missade bussen.","Warum bist du nicht gekommen? – <b>Weil</b> ich den Bus verpasst habe."]],
+  ex:[["Jag stannade hemma [för att] jag var sjuk.","Ich blieb zu Hause, <b>weil</b> ich krank war."],["Hon skrattade [för att] det var så roligt.","Sie lachte, <b>weil</b> es so lustig war."],["Varför kom du inte? – [För att] jag missade bussen.","Warum bist du nicht gekommen? – <b>Weil</b> ich den Bus verpasst habe."]],
   note:"<b>Zweck oder Grund?</b> Mit <i>ska/skulle</i> meist Zweck, ohne meist Grund.<br>Han ringde för att hon <b>skulle</b> komma. → <i>damit</i> sie kam.<br>Han ringde för att hon <b>hade</b> glömt nyckeln. → <i>weil</i> sie den Schlüssel vergessen hatte."},
  {id:"dass",t:"Nach bestimmten Wörtern",en:"dass / dafür, dass",pat:"tacka för, känd för, straffas för … + att",p:"Manche Verben, Nomen und Adjektive verlangen <b>för</b>. Mit einem Verb danach entsteht <i>för att</i>. Im Deutschen steht oft ein <b>dass</b>-Satz oder <b>dafür … zu</b>.",
-  ex:[["Tack [för att] du kom!","Danke, <b>dass du gekommen bist</b>!"],["Hon är känd [för att] vara noggrann.","Sie ist <b>dafür bekannt, gründlich zu sein</b>."],["Han straffades [för att] ha ljugit.","Er wurde bestraft, <b>weil er gelogen hatte</b>."],["Förlåt [för att] jag är sen.","Entschuldigung, <b>dass ich zu spät bin</b>."]],
+  ex:[["Tack [för att] du kom!","Danke, <b>dass</b> du gekommen bist!"],["Hon är känd [för att] vara noggrann.","Sie ist <b>dafür</b> bekannt, gründlich <b>zu</b> sein."],["Han straffades [för att] ha ljugit.","Er wurde bestraft, <b>weil</b> er gelogen hatte."],["Förlåt [för att] jag är sen.","Entschuldigung, <b>dass</b> ich zu spät bin."]],
   note:"<b>Falscher Freund:</b> <i>för</i> sieht aus wie <i>für</i>, aber <i>tack för att du kom</i> wird nicht mit „für“ übersetzt, sondern mit <i>dass</i>."},
+ {id:"grad",t:"Grad",en:"… genug, um … zu",pat:"tillräckligt / nog + Adjektiv + för att",p:"Nach <b>tillräckligt</b> oder <b>nog</b> (genug) + Adjektiv sagt <i>för att</i>, wofür der Grad ausreicht.",ex:[["Vattnet var tillräckligt varmt [för att] bada.","Das Wasser war warm genug, <b>um zu</b> baden."],["Hon är gammal nog [för att] köra bil.","Sie ist alt genug, <b>um</b> Auto <b>zu</b> fahren."],["Han var tillräckligt stark [för att] lyfta lådan.","Er war stark genug, <b>um</b> die Kiste <b>zu</b> heben."]]},
  {id:"nur",t:"Unerwartetes Ergebnis",en:"nur um … zu",pat:"bara för att + Infinitiv",p:"Mit <b>bara</b> beschreibt <i>för att</i> etwas Enttäuschendes, das danach passierte. Niemand hat es geplant.",
-  ex:[["Hon hittade nycklarna, bara [för att] tappa dem igen.","Sie fand die Schlüssel, <b>nur um sie wieder zu verlieren</b>."],["Vi sprang till stationen, bara [för att] se tåget åka.","Wir rannten zum Bahnhof, <b>nur um den Zug abfahren zu sehen</b>."]]},
+  ex:[["Hon hittade nycklarna, bara [för att] tappa dem igen.","Sie fand die Schlüssel, nur <b>um</b> sie wieder <b>zu</b> verlieren."],["Vi sprang till stationen, bara [för att] se tåget åka.","Wir rannten zum Bahnhof, nur <b>um</b> den Zug abfahren <b>zu</b> sehen."]]},
  {id:"nicht-dass",t:"Nebenbemerkung",en:"nicht dass",pat:"inte för att …, men …",p:"<i>Inte för att</i> leitet eine Nebenbemerkung ein, oft gefolgt von <b>men</b> (aber).",
-  ex:[["Inte [för att] det spelar någon roll, men jag var där först.","<b>Nicht dass</b> es eine Rolle spielt, aber ich war zuerst da."],["Inte [för att] jag klagar, men maten var kall.","<b>Nicht dass</b> ich mich beschwere, aber das Essen war kalt."]]}
+  ex:[["Inte [för att] det spelar någon roll, men jag var där först.","Nicht <b>dass</b> es eine Rolle spielt, aber ich war zuerst da."],["Inte [för att] jag klagar, men maten var kall.","Nicht <b>dass</b> ich mich beschwere, aber das Essen war kalt."]]}
 ];
-const S=[["för att + Verb","um … zu","Zweck"],["för att + Subjekt + ska/skulle","damit","Zweck (neues Subjekt)"],["för att inte + Verb","um nicht zu","verneinter Zweck"],["för att + Subjekt + Verb","weil","Grund"],["tack för att / känd för att","dass / dafür, dass","nach bestimmten Wörtern"],["bara för att","nur um … zu","enttäuschendes Ergebnis"],["inte för att …, men","nicht dass …, aber","Nebenbemerkung"]];
+const S=[["för att + Verb","um … zu","Zweck"],["för att + Subjekt + ska/skulle","damit","Zweck (neues Subjekt)"],["för att inte + Verb","um nicht zu","verneinter Zweck"],["för att + Subjekt + Verb","weil","Grund"],["tack för att / känd för att","dass / dafür, dass","nach bestimmten Wörtern"],["tillräckligt + Adjektiv + för att","… genug, um … zu","Grad"],["bara för att","nur um … zu","enttäuschendes Ergebnis"],["inte för att …, men","nicht dass …, aber","Nebenbemerkung"]];
 const hl=s=>s.replace(/\[([^\]]+)\]/g,"<mark>$1</mark>");
 const $=id=>document.getElementById(id);
-$("uses").innerHTML=U.map((u,i)=>`<article class="use" id="${u.id}"><h2>${i+1}. ${u.t} <span>${u.en}</span></h2><div class="pat">${u.pat}</div><p>${u.p}</p><ul class="ex">${u.ex.map(e=>`<li><div class="s" lang="sv">${hl(e[0])}</div><div class="e">${e[1]}</div></li>`).join("")}</ul>${u.note?`<div class="note">${u.note}</div>`:""}</article>`).join("");
+const card=(u,i)=>`<article class="use${i?"":" lead"}" id="${u.id}"><h2>${i+1}. ${u.t} <span>${u.en}</span>${i?"":` <span class="badge">Mit Abstand am häufigsten</span>`}</h2><div class="pat">${u.pat}</div><p>${u.p}</p><ul class="ex">${u.ex.map(e=>`<li><div class="s" lang="sv">${hl(e[0])}</div><div class="e">${e[1]}</div></li>`).join("")}</ul>${u.note?`<div class="note">${u.note}</div>`:""}</article>`;
+$("lead").innerHTML=card(U[0],0);
+$("uses").innerHTML=U.slice(1).map((u,i)=>card(u,i+1)).join("");
 $("nav").innerHTML=U.map(u=>`<a href="#${u.id}">${u.t}</a>`).join("")+`<a href="#summary">Übersicht</a>`;
 $("sumBody").innerHTML=S.map(r=>`<tr><td lang="sv">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("");
 document.querySelectorAll(".stack td").forEach(c=>{c.dataset.l=c.closest("table").rows[0].cells[c.cellIndex].textContent});
