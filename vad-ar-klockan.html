@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vad är klockan?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: lugn, tydlig skolövning – lärarens tavla, inte lekland
+   IDEA: en stationsklocka; svaret byggs som en skylt under urtavlan
+   PICTURE: stor analog urtavla med visare + digital tid
+   COLOUR and TYPE: vitt/kol, en röd sekundvisare som accent; Archivo
+   LAYOUT: klocka överst, svarsremsa, knappgrupper i en kolumn */
+:root{color-scheme:light dark;--bg:light-dark(#f4f2ee,#16181b);--panel:light-dark(#fff,#202328);--ink:light-dark(#15171a,#eef0f2);--mute:light-dark(#6b6f75,#9aa0a6);--line:light-dark(#d9d6d0,#353a41);--red:#d52b1e;--ok:light-dark(#1d7a44,#4cc27f);--key:light-dark(#fff,#2a2e34);--keyb:light-dark(#c9c5be,#454b53)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+[hidden]{display:none!important}
+#game{margin-top:22px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(16px,3vw,32px);align-items:start}
+main{max-width:1040px;margin:0 auto;padding:clamp(20px,4vw,44px) max(4vw,14px) 48px}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+h1{font-size:clamp(26px,5vw,38px);line-height:1.05;margin:0;font-weight:800;text-wrap:balance}
+.sub{color:var(--mute);margin:6px 0 0}
+.prog{display:grid;gap:6px;justify-items:end;font-weight:600;font-variant-numeric:tabular-nums}.bar{width:160px;height:8px;border-radius:4px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--ok);transition:width .3s}
+.dot{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:13px;font-weight:600;color:var(--mute);background:none;cursor:pointer;font-family:inherit}
+.dot.cur{border-color:var(--ink);color:var(--ink)}
+.dot.done{background:var(--ok);border-color:var(--ok);color:#fff}
+.dot.shown{background:var(--mute);border-color:var(--mute);color:#fff}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,3vw,28px);display:grid;grid-template-columns:minmax(0,1fr);gap:12px;justify-items:center;text-align:center}
+.stage>div{width:100%}
+.clock{width:100%;aspect-ratio:1;max-width:190px}
+.clock .face{fill:light-dark(#fff,#111316);stroke:var(--ink);stroke-width:6}
+.clock .tick{stroke:var(--ink)}
+.clock .hand{stroke:var(--ink);stroke-linecap:butt;transition:transform .6s cubic-bezier(.3,1.4,.5,1)}
+.clock .sec{stroke:var(--red)}
+.num{font-size:15px;color:var(--mute);font-weight:600}
+.digital{font-size:clamp(44px,9vw,64px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.q{color:var(--mute);margin:2px 0 6px}
+.answer{justify-content:center;min-height:58px;border-bottom:3px solid var(--ink);display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 0 10px}
+.answer.right{border-color:var(--ok)}
+.answer.wrong{border-color:var(--red);animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.chip{background:var(--ink);color:var(--bg);border-radius:8px;padding:6px 12px;font-size:20px;font-weight:600}
+.answer.right .chip{background:var(--ok);color:#fff}
+.ph{color:var(--mute);font-size:17px}
+.msg{min-height:26px;margin-top:8px;font-weight:600}
+.msg.ok{color:var(--ok)}.msg.no{color:var(--red)}
+.pad{display:grid;gap:16px;align-content:start}
+.grp h2{font-size:13px;font-weight:600;color:var(--mute);margin:0 0 6px}
+.keys{display:flex;flex-wrap:wrap;gap:8px}
+.k{min-height:48px;min-width:64px;padding:0 16px;border-radius:10px;border:1px solid var(--keyb);border-bottom-width:3px;background:var(--key);color:var(--ink);font:600 18px Archivo,system-ui,sans-serif;cursor:pointer}
+.k:active{transform:translateY(2px);border-bottom-width:1px}
+.k:focus-visible,.act:focus-visible,.dot:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.k.bad{border-color:var(--red);background:var(--red);color:#fff}
+.k.mid{background:light-dark(#efece6,#30353c)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;justify-content:center}
+.act{min-height:48px;padding:0 18px;border-radius:10px;border:2px solid var(--ink);background:none;color:var(--ink);font:600 16px Archivo,system-ui,sans-serif;cursor:pointer}
+.act.main{background:var(--ink);color:var(--bg)}
+.act[hidden]{display:none}
+.spacer{display:none}
+.end{text-align:center;padding:28px 8px;margin-top:22px;background:var(--panel);border:1px solid var(--line);border-radius:18px}
+.end .big{font-size:56px;font-weight:800;line-height:1}
+.list{margin:18px auto 0;max-width:460px;text-align:left;padding:0;list-style:none}
+.list li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--line)}
+.list .r{font-size:13px;color:var(--mute);white-space:nowrap}.list .r.ok{color:var(--ok);font-weight:800}.list .r.shown{color:var(--red)}
+.list b{font-variant-numeric:tabular-nums}
+@media(max-width:720px){#game{grid-template-columns:1fr}.pad{order:2}}
+@media(max-width:600px){.clock{max-width:150px}.k{min-width:56px;font-size:17px}}
+@media(prefers-reduced-motion:reduce){.clock .hand{transition:none}.answer.wrong{animation:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div>
+    <h1>Övning 8 – Vad är klockan?</h1>
+    <p class="sub">Skriv klockslaget med ord. Tryck på knapparna i rätt ordning – du ser direkt om ordet är rätt.</p>
+  </div>
+  <div class="prog"><span id="count">1 / 20</span><div class="bar"><i id="bar"></i></div></div>
+</header>
+
+<div id="game">
+<div class="pad" id="pad"></div>
+<div class="col">
+<section class="stage">
+  <svg class="clock" id="clock" viewBox="0 0 200 200" aria-hidden="true"></svg>
+  <div>
+    <div class="digital" id="digital">11.00</div>
+    <p class="q">Klockan är …</p>
+    <div class="answer" id="answer" aria-live="polite"></div>
+    <div class="msg" id="msg" aria-live="polite"></div>
+  </div>
+</section>
+
+<div class="acts">
+  <button class="act" id="undo">Ångra</button>
+  <button class="act" id="clear">Rensa</button>
+  <button class="act" id="listen">Lyssna</button>
+  <span class="spacer"></span>
+  <button class="act" id="show">Visa svar</button>
+  <button class="act main" id="next" hidden>Nästa</button>
+</div>
+</div>
+</div>
+
+<section class="end" id="end" hidden></section>
+</main>
+
+<script>
+{
+const all=[
+  ["11.00",11,0,"elva"],["03.30",3,30,"halv fyra"],["06.45",6,45,"kvart i sju"],["08.25",8,25,"fem i halv nio"],
+  ["02.15",2,15,"kvart över två"],["11.55",11,55,"fem i tolv"],["07.10",7,10,"tio över sju"],["04.40",4,40,"tjugo i fem"],
+  ["09.05",9,5,"fem över nio"],["01.50",1,50,"tio i två"],["12.20",12,20,"tjugo över tolv"],["05.35",5,35,"fem över halv sex"],
+  ["10.30",10,30,"halv elva"],["03.45",3,45,"kvart i fyra"],["06.15",6,15,"kvart över sex"],["02.00",2,0,"två"],
+  ["09.55",9,55,"fem i tio"],["12.30",12,30,"halv ett"],["01.25",1,25,"fem i halv två"],["07.40",7,40,"tjugo i åtta"]
+].map(([t,h,m,a])=>({t,h,m,w:a.split(" ")}));
+const groups=[
+  {name:"Minuter",keys:["fem","tio","kvart","tjugo"]},
+  {name:"Före eller efter",keys:["i","över"],cls:"mid"},
+  {name:"Halv",keys:["halv"],cls:"mid"},
+  {name:"Timmar",keys:["ett","två","tre","fyra","fem","sex","sju","åtta","nio","tio","elva","tolv"]}
+];
+const $=id=>document.getElementById(id);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let items,cur,words,errs,results;
+
+$("pad").innerHTML=groups.map(g=>`<div class="grp"><h2>${g.name}</h2><div class="keys">${g.keys.map(k=>`<button class="k ${g.cls||""}" data-w="${k}">${k}</button>`).join("")}</div></div>`).join("");
+
+let face=`<circle class="face" cx="100" cy="100" r="94"/>`;
+for(let i=0;i<60;i++){const a=i*6*Math.PI/180,big=i%5===0,r1=big?78:84,r2=88;
+  face+=`<line class="tick" x1="${100+r1*Math.sin(a)}" y1="${100-r1*Math.cos(a)}" x2="${100+r2*Math.sin(a)}" y2="${100-r2*Math.cos(a)}" stroke-width="${big?5:1.5}"/>`;}
+face+=`<line class="hand" id="hh" x1="100" y1="112" x2="100" y2="52" stroke-width="9" style="transform-origin:100px 100px"/>`;
+face+=`<line class="hand" id="mh" x1="100" y1="116" x2="100" y2="24" stroke-width="6" style="transform-origin:100px 100px"/>`;
+face+=`<line class="hand sec" x1="100" y1="120" x2="100" y2="30" stroke-width="2" style="transform-origin:100px 100px"/><circle cx="100" cy="30" r="6" fill="var(--red)"/><circle cx="100" cy="100" r="4" fill="var(--red)"/>`;
+$("clock").innerHTML=face;
+
+const done=()=>results[cur]!==undefined;
+function render(){
+  const it=items[cur];
+  $("digital").textContent=it.t;
+  $("hh").style.transform=`rotate(${((it.h%12)+it.m/60)*30}deg)`;
+  $("mh").style.transform=`rotate(${it.m*6}deg)`;
+  const box=$("answer");
+  box.classList.toggle("right",results[cur]==="ok");
+  box.innerHTML=words.length?words.map(w=>`<span class="chip">${w}</span>`).join(""):`<span class="ph">Tryck på orden …</span>`;
+  $("next").hidden=!done();$("show").hidden=done();
+  $("next").textContent=cur===items.length-1?"Se resultat":"Nästa";
+  $("count").textContent=`${cur+1} / ${items.length}`;
+  $("bar").style.width=`${(results.filter(r=>r!==undefined).length/items.length)*100}%`;
+}
+function go(i){cur=i;words=[];errs=0;$("msg").textContent="";$("msg").className="msg";$("answer").className="answer";render();}
+function start(){items=shuffle(all);results=[];$("game").hidden=false;$("end").hidden=true;go(0);}
+function speak(txt){try{const u=new SpeechSynthesisUtterance("Klockan är "+txt);u.lang="sv-SE";speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
+function msg(t,c){const m=$("msg");m.className="msg "+(c||"");m.textContent=t;}
+
+$("pad").addEventListener("click",e=>{
+  const b=e.target.closest(".k");if(!b||done())return;
+  const it=items[cur],w=b.dataset.w;
+  if(it.w[words.length]===w){
+    words.push(w);
+    if(words.length===it.w.length){results[cur]=errs?"err":"ok";msg(errs?"Rätt! (med "+errs+" fel på vägen)":"Rätt!","ok");$("answer").classList.add("right");speak(it.w.join(" "));}
+    else msg("");
+  }else{
+    errs++;msg("Nej, inte ”"+w+"” här. Försök igen!","no");
+    b.classList.add("bad");setTimeout(()=>b.classList.remove("bad"),450);
+    const box=$("answer");box.classList.remove("wrong");void box.offsetWidth;box.classList.add("wrong");
+  }
+  render();
+});
+$("undo").onclick=()=>{if(done())return;words.pop();msg("");render();};
+$("clear").onclick=()=>{if(done())return;words=[];msg("");render();};
+$("listen").onclick=()=>speak(items[cur].w.join(" "));
+$("show").onclick=()=>{if(done())return;results[cur]="shown";words=items[cur].w.slice();msg("Så här säger man.");render();};
+$("next").onclick=()=>{if(cur<items.length-1)go(cur+1);else finish();};
+function finish(){
+  const ok=results.filter(r=>r==="ok").length;
+  $("game").hidden=true;const e=$("end");e.hidden=false;
+  const mark={ok:"✓",err:"rätt efter fel",shown:"visat"};
+  e.innerHTML=`<div class="big">${ok} / ${items.length}</div><p class="sub">rätt på första försöket</p>
+  <ul class="list">${items.map((it,i)=>`<li><b>${it.t}</b><span>${it.w.join(" ")}</span><span class="r ${results[i]}">${mark[results[i]]}</span></li>`).join("")}</ul>
+  <div class="acts" style="justify-content:center"><button class="act main" id="again">Gör om (ny ordning)</button></div>`;
+  $("again").onclick=start;
+}
+start();
+}
+</script>
+</body>
