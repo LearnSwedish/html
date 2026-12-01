@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Christmas words – från engelska</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: festlig men lugn, som ett fönster en decemberkväll
+   IDEA: orden ligger utströdda som pynt över en granmörk yta
+   PICTURE: hela skärmen är ordmolnet; klick öppnar en liten etikett med tyskan
+   COLOUR and TYPE: granmörkt grönt, vitt, rött som accent, guldgult för öppnade ord; Fraunces + Figtree
+   LAYOUT: fullskärm, liten rubrikrad i hörnet, ord spridda utan överlapp */
+:root{color-scheme:dark;--bg:#0d3326;--bg2:#124333;--ink:#f6f3ea;--pale:#a9d3bd;--red:#e5483a;--gold:#f2c94c;--card:#fffdf7;--cardink:#1b1d1c}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:radial-gradient(120% 90% at 50% 0%,var(--bg2),var(--bg) 70%);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:hidden}
+.top{position:fixed;inset:0 0 auto 0;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px max(2vw,12px);z-index:5;pointer-events:none}
+.top>*{pointer-events:auto}
+h1{font:800 clamp(18px,2.4vw,24px)/1.1 Fraunces,serif;margin:0}
+h1 span{display:block;font:400 14px Figtree,sans-serif;color:var(--pale);margin-top:3px}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.count{font-size:14px;color:var(--pale);font-variant-numeric:tabular-nums;white-space:nowrap}
+.btn{min-height:40px;padding:0 14px;border-radius:20px;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.2);color:var(--ink);font:600 14px Figtree,sans-serif;cursor:pointer}
+.btn:hover{background:rgba(255,255,255,.1)}
+#cloud{position:relative;width:100%;height:100vh}
+.w{position:absolute;left:0;top:0;white-space:nowrap;font-family:Fraunces,serif;font-weight:500;line-height:1;padding:.08em .12em;border:0;background:none;color:var(--ink);cursor:pointer;border-radius:.15em;opacity:0;transition:opacity .5s,color .2s,transform .2s}
+.w.in{opacity:1}
+.w.c1{color:var(--ink)}.w.c2{color:var(--pale)}.w.c3{color:var(--red)}
+.w.big{font-weight:800}
+.w:hover{transform:scale(1.06)}
+.w.seen{color:var(--gold)}
+.w.act{outline:2px solid var(--gold);outline-offset:3px}
+.w:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.bub{position:absolute;z-index:10;background:var(--card);color:var(--cardink);border-radius:14px;padding:12px 16px 12px;box-shadow:0 12px 30px rgba(0,0,0,.45);min-width:180px;max-width:min(340px,92vw);transform:translate(-50%,-100%);animation:pop .18s ease-out}
+.bub::after{content:"";position:absolute;left:var(--ax,50%);bottom:-8px;width:16px;height:16px;background:var(--card);transform:translateX(-50%) rotate(45deg)}
+.bub.below{transform:translate(-50%,0)}
+.bub.below::after{bottom:auto;top:-8px}
+.bub .sv{font-size:13px;color:#5d635f}
+.bub .de{font:800 24px/1.15 Fraunces,serif;color:#b3271c;margin:2px 0 6px}
+.bub .row{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.bub small{color:#5d635f;font-size:13px}
+.bub button{min-height:34px;padding:0 12px;border-radius:17px;border:1px solid #c9c4b8;background:#fff;font:600 13px Figtree,sans-serif;color:var(--cardink);cursor:pointer}
+@keyframes pop{from{opacity:0;margin-top:6px}}
+.snow{position:fixed;inset:0;pointer-events:none;z-index:0}
+.snow i{position:absolute;top:-10px;width:4px;height:4px;border-radius:50%;background:#fff;opacity:.5;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(105vh)}}
+@media(max-width:600px){.top{flex-direction:column;align-items:flex-start;background:linear-gradient(var(--bg2),transparent)}.count{display:none}}
+@media(prefers-reduced-motion:reduce){.snow{display:none}.w,.bub{transition:none;animation:none}}
+</style>
+</head>
+<body>
+<div class="snow" id="snow" aria-hidden="true"></div>
+<div class="top">
+  <h1><span lang="en" style="all:unset">Christmas words</span><span>Klicka på ett engelskt ord för att se vad det heter på svenska</span></h1>
+  <div class="tools">
+    <span class="count" id="count"></span>
+    <button class="btn" id="shuffle">Blanda om</button>
+    <button class="btn" id="reset">Nollställ</button>
+  </div>
+</div>
+<div id="cloud"></div>
+
+<script>
+{
+// [svenska, tyska, vikt 1–5, ev. kommentar]
+const W=[
+["jul", "Christmas", 5],
+["God jul!", "Merry Christmas!", 5],
+["julafton", "Christmas Eve", 4],
+["juldagen", "Christmas Day", 2],
+["annandag jul", "Boxing Day", 2],
+["jultomten", "Santa Claus", 4],
+["tomte", "Christmas gnome", 3],
+["julgran", "Christmas tree", 5],
+["gran", "fir tree", 2],
+["julklapp", "Christmas present", 4],
+["paket", "parcel", 2],
+["presentpapper", "wrapping paper", 1],
+["önskelista", "wish list", 2],
+["pepparkaka", "gingerbread biscuit", 4],
+["pepparkakshus", "gingerbread house", 2],
+["glögg", "mulled wine", 4],
+["lussekatt", "saffron bun", 3],
+["lucia", "St Lucia's Day", 3],
+["advent", "Advent", 3],
+["adventskalender", "Advent calendar", 2],
+["adventsljusstake", "Advent candle holder", 1],
+["adventskrans", "Advent wreath", 2],
+["stjärna", "star", 3],
+["julstjärna", "poinsettia", 2, "om blomman"],
+["halmstjärna", "straw star", 1],
+["ljus", "candle", 3],
+["tomtebloss", "sparkler", 1],
+["snö", "snow", 4],
+["snögubbe", "snowman", 2],
+["istapp", "icicle", 1],
+["frost", "frost", 1],
+["vante", "mitten", 1],
+["ren", "reindeer", 3],
+["släde", "sleigh", 3],
+["julgranskula", "bauble", 2],
+["glitter", "tinsel", 2],
+["julpynt", "Christmas decorations", 2],
+["krans", "wreath", 1],
+["mistel", "mistletoe", 1],
+["järnek", "holly", 1],
+["granris", "fir branches", 1],
+["julgransfot", "Christmas tree stand", 1],
+["strumpa", "stocking", 2],
+["skorsten", "chimney", 1],
+["bjällra", "sleigh bell", 2],
+["klocka", "bell", 2],
+["ängel", "angel", 3],
+["krubba", "manger", 2],
+["stall", "stable", 1],
+["Jesusbarnet", "baby Jesus", 2],
+["herdarna", "the shepherds", 1],
+["de tre vise männen", "the Three Wise Men", 2],
+["julotta", "Christmas matins", 2, "tidig gudstjänst på juldagen"],
+["kyrka", "church", 1],
+["julsång", "Christmas carol", 3],
+["julkort", "Christmas card", 2],
+["julbord", "Christmas buffet", 3],
+["julskinka", "Christmas ham", 2],
+["köttbullar", "meatballs", 2],
+["sill", "herring", 2],
+["lutfisk", "lutefisk", 1],
+["Janssons frestelse", "Jansson's Temptation", 1],
+["risgrynsgröt", "rice porridge", 2],
+["mandel", "almond", 1],
+["kanel", "cinnamon", 2],
+["saffran", "saffron", 2],
+["nejlika", "clove", 1],
+["apelsin", "orange", 1],
+["marsipan", "marzipan", 1],
+["julgris", "Christmas pig", 1, "av marsipan"],
+["vörtbröd", "wort bread", 1],
+["julmarknad", "Christmas market", 3],
+["julbock", "Yule goat", 2, "bock av halm"],
+["julledighet", "Christmas holidays", 2],
+["julstämning", "Christmas spirit", 2],
+["mysigt", "cosy", 3],
+["nyårsafton", "New Year's Eve", 3],
+["Gott nytt år!", "Happy New Year!", 3],
+["trettondagen", "Epiphany", 1],
+["hyacint", "hyacinth", 1]
+];
+const $=id=>document.getElementById(id);
+const cloud=$("cloud");
+let seen=new Set();
+try{seen=new Set(JSON.parse(localStorage.getItem("julord-en-sett")||"[]"))}catch(e){}
+const save=()=>{try{localStorage.setItem("julord-en-sett",JSON.stringify([...seen]))}catch(e){}};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let bub=null,active=null;
+
+function count(){$("count").textContent=`${seen.size} av ${W.length} öppnade`;}
+
+function layout(){
+  closeBub();
+  cloud.innerHTML="";cloud.style.height="";
+  const vw=cloud.clientWidth,vh=window.innerHeight;
+  const topPad=vw<600?96:72,pad=10,gap=6;
+  let H=vh;
+  const base=Math.max(13,Math.sqrt(vw*(vh-topPad))/70);
+  const scale=[0,1,1.35,1.8,2.5,3.4];
+  const order=shuffle(W).sort((a,b)=>b[2]-a[2]);
+  const boxes=[];
+  const hits=(x,y,w,h)=>boxes.some(b=>x<b.x+b.w+gap&&x+w+gap>b.x&&y<b.y+b.h+gap&&y+h+gap>b.y);
+  order.forEach((d,i)=>{
+    const el=document.createElement("button");
+    el.className="w c"+(1+Math.floor(Math.random()*3))+(d[2]>=4?" big":"")+(seen.has(d[0])?" seen":"");
+    el.textContent=d[1];el.lang="en";el.dataset.i=W.indexOf(d);
+    let fs=Math.round(base*scale[d[2]]*(0.9+Math.random()*0.2));
+    el.style.fontSize=fs+"px";
+    cloud.appendChild(el);
+    let placed=false,tries=0;
+    while(!placed){
+      const w=el.offsetWidth,h=el.offsetHeight;
+      for(let t=0;t<400&&!placed;t++){
+        const x=pad+Math.random()*Math.max(1,vw-w-2*pad),y=topPad+Math.random()*Math.max(1,H-h-topPad-pad);
+        if(!hits(x,y,w,h)){boxes.push({x,y,w,h});el.style.left=x+"px";el.style.top=y+"px";el.dataset.x=x;el.dataset.y=y;placed=true;}
+      }
+      if(!placed){tries++;if(fs>14&&tries<4){fs=Math.max(14,Math.round(fs*.85));el.style.fontSize=fs+"px";}else{H+=Math.round(vh*.15);}}
+    }
+    setTimeout(()=>el.classList.add("in"),Math.min(900,i*12));
+  });
+  cloud.style.height=H+"px";
+  count();
+}
+
+function closeBub(){if(bub){bub.remove();bub=null}if(active){active.classList.remove("act");active=null}}
+function speak(t,l){try{const u=new SpeechSynthesisUtterance(t);u.lang=l;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
+
+cloud.addEventListener("click",e=>{
+  const el=e.target.closest(".w");
+  if(!el){closeBub();return;}
+  if(el===active){closeBub();return;}
+  closeBub();
+  const d=W[+el.dataset.i];
+  seen.add(d[0]);save();el.classList.add("seen","act");active=el;count();
+  bub=document.createElement("div");bub.className="bub";
+  const sv=document.createElement("div");sv.className="sv";sv.textContent=d[1];sv.lang="en";
+  const de=document.createElement("div");de.className="de";de.textContent=d[0];
+  const row=document.createElement("div");row.className="row";
+  const note=document.createElement("small");note.textContent=d[3]||"";
+  const btns=document.createElement("span");btns.style.cssText="display:flex;gap:6px";
+  const b2=document.createElement("button");b2.textContent="Lyssna";b2.onclick=ev=>{ev.stopPropagation();speak(d[0],"sv-SE")};
+  btns.append(b2);row.append(note,btns);bub.append(sv,de,row);
+  bub.addEventListener("click",ev=>ev.stopPropagation());
+  cloud.appendChild(bub);
+  const x=+el.dataset.x,y=+el.dataset.y,w=el.offsetWidth,h=el.offsetHeight,vw=cloud.clientWidth;
+  const bw=bub.offsetWidth,bh=bub.offsetHeight;
+  let cx=x+w/2;const half=bw/2;const lim=Math.min(Math.max(cx,half+8),vw-half-8);
+  bub.style.setProperty("--ax",(50+((cx-lim)/bw)*100)+"%");
+  const above=y-bh-14>window.scrollY+8;
+  bub.classList.toggle("below",!above);
+  bub.style.left=lim+"px";bub.style.top=(above?y-12:y+h+12)+"px";
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeBub();});
+$("shuffle").onclick=layout;
+$("reset").onclick=()=>{seen.clear();save();document.querySelectorAll(".w.seen").forEach(w=>w.classList.remove("seen"));count();};
+
+// snöfall
+if(!matchMedia("(prefers-reduced-motion: reduce)").matches){
+  $("snow").innerHTML=Array.from({length:40},()=>`<i style="left:${Math.random()*100}%;animation-duration:${8+Math.random()*10}s;animation-delay:${-Math.random()*18}s;opacity:${.2+Math.random()*.5};width:${2+Math.random()*4}px;height:${2+Math.random()*4}px"></i>`).join("");
+}
+
+let rt,lastW=window.innerWidth;
+const ro=new ResizeObserver(()=>{if(Math.abs(window.innerWidth-lastW)<40)return;lastW=window.innerWidth;clearTimeout(rt);rt=setTimeout(layout,250);});
+ro.observe(document.body);
+(document.fonts?document.fonts.ready:Promise.resolve()).then(layout);
+}
+</script>
+</body>
+</html>
