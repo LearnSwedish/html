@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2b4c7e">
+<title>Quiz: Kommunikation, samspel och lyssnande</title>
+<style>
+  :root{
+    --bg:#f4f1ec; --card:#ffffff; --ink:#1f2430; --muted:#6b7080;
+    --accent:#2b4c7e; --accent2:#e07a5f; --ok:#2e8b57; --okbg:#e3f4ea;
+    --bad:#c0392b; --badbg:#fbe5e2; --line:#e2ddd5; --sel:#e8eef8;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#15171c; --card:#1f232b; --ink:#eceef2; --muted:#9aa0ad;
+      --accent:#7da2e0; --accent2:#f0957b; --ok:#5fcf8f; --okbg:#173326;
+      --bad:#ff7b6b; --badbg:#3a1d1a; --line:#333845; --sel:#26324a; }
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    font-size:17px; line-height:1.45}
+  .wrap{max-width:560px;margin:0 auto;padding:16px 16px 120px}
+  h1{font-size:1.45rem;margin:8px 0 4px;line-height:1.2}
+  .sub{color:var(--muted);margin:0 0 18px;font-size:.95rem}
+  .card{background:var(--card);border-radius:18px;padding:18px;
+    box-shadow:0 1px 3px rgba(0,0,0,.06);border:1px solid var(--line);margin-bottom:14px}
+  .tag{display:inline-block;font-size:.75rem;font-weight:600;letter-spacing:.03em;
+    text-transform:uppercase;color:var(--accent);margin-bottom:6px}
+  .q{font-size:1.12rem;font-weight:650;margin:0 0 4px}
+  .hint{color:var(--muted);font-size:.85rem;margin:0 0 14px}
+  .opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;
+    background:transparent;border:2px solid var(--line);border-radius:14px;
+    padding:13px 14px;margin:0 0 10px;font:inherit;color:inherit;cursor:pointer;min-height:52px}
+  .opt .box{flex:0 0 24px;height:24px;border:2px solid var(--muted);border-radius:7px;
+    display:flex;align-items:center;justify-content:center;margin-top:1px;font-size:15px;font-weight:700}
+  .opt.sel{border-color:var(--accent);background:var(--sel)}
+  .opt.sel .box{background:var(--accent);border-color:var(--accent);color:#fff}
+  .opt.none{border-style:dashed}
+  .opt.right{border-color:var(--ok);background:var(--okbg)}
+  .opt.wrong{border-color:var(--bad);background:var(--badbg)}
+  .opt.missed{border-color:var(--ok);border-style:dashed}
+  .opt .mark{margin-left:auto;font-weight:700;font-size:.85rem;white-space:nowrap}
+  .right .mark{color:var(--ok)} .wrong .mark{color:var(--bad)} .missed .mark{color:var(--ok)}
+  .fb{border-radius:14px;padding:12px 14px;margin-top:6px;font-size:.95rem}
+  .fb.ok{background:var(--okbg);color:var(--ink);border-left:5px solid var(--ok)}
+  .fb.no{background:var(--badbg);color:var(--ink);border-left:5px solid var(--bad)}
+  .fb b{display:block;margin-bottom:3px}
+  .bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 8px}
+  .prog{height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+  .prog i{display:block;height:100%;background:var(--accent);width:0;transition:width .25s}
+  .stats{display:flex;justify-content:space-between;font-size:.85rem;color:var(--muted);margin-top:6px}
+  .foot{position:fixed;left:0;right:0;bottom:0;background:var(--bg);
+    padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+  .foot .in{max-width:560px;margin:0 auto;display:flex;gap:10px}
+  .btn{flex:1;border:0;border-radius:14px;padding:15px;font:inherit;font-weight:700;
+    background:var(--accent);color:#fff;cursor:pointer;min-height:52px}
+  .btn:disabled{opacity:.4}
+  .btn.ghost{background:transparent;color:var(--accent);border:2px solid var(--accent);flex:0 0 auto;padding:15px 18px}
+  .sec{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}
+  .sec:last-child{border-bottom:0}
+  .sec input{width:22px;height:22px;accent-color:var(--accent)}
+  .sec small{color:var(--muted);display:block;font-size:.82rem}
+  .big{font-size:3rem;font-weight:800;color:var(--accent);margin:4px 0}
+  .rev{border-top:1px solid var(--line);padding:12px 0}
+  .rev:first-child{border-top:0}
+  .rev .rq{font-weight:600;margin-bottom:4px}
+  .rev .ra{font-size:.9rem;color:var(--ok)}
+  .rev .ry{font-size:.9rem;color:var(--bad)}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .chip{border:2px solid var(--line);background:transparent;color:inherit;border-radius:99px;
+    padding:8px 14px;font:inherit;font-size:.9rem;cursor:pointer}
+  .chip.on{border-color:var(--accent);background:var(--sel);font-weight:600}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div class="foot"><div class="in" id="foot"></div></div>
+
+<script>
+// a: index för rätta alternativ. Tom lista = "Inget av alternativen" är rätt.
+const SECTIONS = {
+  1:"Vad är kommunikation?",
+  2:"Sinnesintryck & kroppsspråk",
+  3:"Vad är ett samtal?",
+  4:"Att lyssna"
+};
+const Q = [
+// ---------- DEL 1 ----------
+{s:1,q:"Vad kännetecknar kommunikation (till skillnad från att bara informera)?",o:["Ömsesidig kontakt och gemenskap","Enkelriktad delgivning av fakta","Samspel mellan människor","Kräver ingen dialog"],a:[0,2],e:"Kommunikation = ömsesidig kontakt, förbindelse och samspel. Att informera är enkelriktat."},
+{s:1,q:"Vad innebär det att informera?",o:["Att ensidigt överföra fakta eller besked","Att det krävs återkoppling","Att skapa gemenskap genom dialog","Att båda parter turas om att vara sändare"],a:[0],e:"Informera = ensidigt upplysa/överföra fakta utan krav på dialog."},
+{s:1,q:"Vilka av följande hör till de åtta begreppen i kommunikationsmodellen?",o:["Sändare","Brus","Feedforward","Perception"],a:[0,1,2],e:"De åtta: sändare, meddelande, mottagare, syfte, kanal, brus, återkoppling (feedback) och feedforward. Perception hör till Gerbner/sinnesintryck."},
+{s:1,q:"Vilka av följande hör till de åtta begreppen i kommunikationsmodellen?",o:["Meddelande","Mottagare","Syfte","Kanal"],a:[0,1,2,3],e:"Alla fyra hör dit."},
+{s:1,q:"Vem kodar och skickar iväg ett meddelande?",o:["Mottagaren","Kanalen","Sändaren","Bruset"],a:[2],e:"Sändaren är den person eller källa som kodar och skickar meddelandet."},
+{s:1,q:"Vad gör mottagaren?",o:["Tar emot meddelandet","Tolkar (avkodar) meddelandet","Kodar meddelandet","Väljer kanal"],a:[0,1],e:"Mottagaren tar emot och avkodar. Sändaren kodar och väljer kanal."},
+{s:1,q:"Vad är meddelandet/budskapet?",o:["Det faktiska innehållet som överförs","Mediet som används","Mottagarens svar","Störningar i miljön"],a:[0],e:"Meddelande = innehållet."},
+{s:1,q:"Vilka är exempel på kanaler?",o:["Tal","Skrift","Bild","Digitala medier"],a:[0,1,2,3],e:"Kanal = sättet/mediet som används för att skicka meddelandet."},
+{s:1,q:"Vilka av följande är kanaler?",o:["Brus","Syfte","Återkoppling","Mottagare"],a:[],e:"Inget av dem är en kanal – de är andra begrepp i modellen. Kanaler är t.ex. tal, skrift, bild."},
+{s:1,q:"Vad menas med syfte i kommunikationsmodellen?",o:["Det resultat eller den reaktion sändaren vill uppnå","Mediet som används","Innehållet som överförs","Störningar i kanalen"],a:[0]},
+{s:1,q:"Vad är brus?",o:["Störande faktorer som försvårar mottagandet av budskapet","Mottagarens svar","Sändarens mål","Bara höga ljud – inget annat"],a:[0],e:"Brus är alla störningar i kanal eller miljö, inte bara ljud. Även trötthet och dålig uppkoppling räknas."},
+{s:1,q:"Vilka kan räknas som brus?",o:["Trötthet","Dålig uppkoppling","Buller i rummet","Återkoppling"],a:[0,1,2],e:"Återkoppling är mottagarens svar, inte en störning."},
+{s:1,q:"Vad är återkoppling (feedback)?",o:["Mottagarens reaktion eller svar på budskapet","Det som sluter kommunikationscirkeln","Instruktioner som ska påverka framtida handlingar","Sändarens syfte"],a:[0,1],e:"Instruktioner för framtiden = feedforward."},
+{s:1,q:"Vad är feedforward?",o:["Information/vägledning för att påverka framtida handlingar","Mottagarens svar på budskapet","En typ av brus","En kanal"],a:[0],e:"Feedforward ges inför eller efter en prestation för att påverka framtida handlingar."},
+{s:1,q:"Shannon & Weavers modell är ett exempel på …",o:["en linjär kommunikationsmodell","en modell där budskapet går från sändare via kanal till mottagare","Gerbners modell","pingismetaforen"],a:[0,1],e:"Shannon & Weaver: sändare → kanal (med brus) → mottagare. Linjär."},
+{s:1,q:"Vad skiljer en interaktiv modell från en linjär?",o:["Den interaktiva har återkoppling – kommunikationen går åt båda håll","Den linjära har mer dialog","Den interaktiva saknar mottagare","Ingen skillnad"],a:[0]},
+{s:1,q:"Vilka är fördelar med envägskommunikation?",o:["Snabb","Lätt att strukturera","Minskar missförstånd","Ger delaktighet"],a:[0,1],e:"Minskar missförstånd och delaktighet är fördelar med tvåvägskommunikation."},
+{s:1,q:"Vilka är nackdelar med envägskommunikation?",o:["Ingen återkoppling","Hög risk för missförstånd","Den är tidskrävande","Ingen dialog"],a:[0,1,3],e:"Det är tvåvägskommunikation som är tidskrävande."},
+{s:1,q:"Vilka är fördelar med tvåvägskommunikation?",o:["Minskar missförstånd","Skapar delaktighet","Är snabbast","Parterna turas om att vara sändare och mottagare"],a:[0,1,3]},
+{s:1,q:"Vilken är en nackdel med tvåvägskommunikation?",o:["Den är mer tidskrävande","Den saknar återkoppling","Den ökar missförstånd","Den saknar delaktighet"],a:[0]},
+{s:1,q:"Vilka är kommunikationens tre nivåer?",o:["Teknisk aspekt","Budskapet (semantik)","Påverkan","Perception"],a:[0,1,2]},
+{s:1,q:"Vilka av följande hör till kommunikationens tre nivåer?",o:["Turtagning","Selektiv perception","Personligt revir","Feedforward"],a:[],e:"De tre nivåerna är teknisk aspekt, budskapet (semantik) och påverkan."},
+{s:1,q:"Vad handlar den tekniska nivån om?",o:["Om informationen når fram utan störningar","Vad orden betyder","Vilken effekt budskapet får","Översändning/kanal"],a:[0,3]},
+{s:1,q:"Vad handlar budskapsnivån (semantiken) om?",o:["Vad orden och innehållet faktiskt betyder","Hur innehållet tolkas","Mottagarens reaktion","Kanalens kvalitet"],a:[0,1]},
+{s:1,q:"Vad handlar påverkansnivån om?",o:["Vilken effekt/reaktion budskapet får hos mottagaren","Vad orden betyder","Störningar i kanalen","Val av kanal"],a:[0]},
+{s:1,q:"Vilka är exempel på kommunikationens performativa funktion?",o:["”Jag lovar”","”Du är anställd”","En kram","Ett besked som förändrar situationen"],a:[0,1,3],e:"Performativ = handlingar som förändrar en situation (löften, besked). En kram är emotionell."},
+{s:1,q:"Vilka är exempel på kommunikationens emotionella funktion?",o:["Kramar","Röstläge","Att visa medkänsla","”Du är anställd”"],a:[0,1,2],e:"Emotionell = uttrycka känslor och skapa känslomässig kontakt."},
+{s:1,q:"Vilka av följande är Gerbners två dimensioner?",o:["Teknisk","Semantisk","Performativ","Emotionell"],a:[],e:"Gerbners dimensioner heter den perceptiva och den kommunicerande."},
+{s:1,q:"Vad handlar den perceptiva dimensionen (Gerbner) om?",o:["Hur vi uppfattar och tolkar en händelse","Hur vi uttrycker vår tolkning vidare","Den påverkas av erfarenheter, känslor och värderingar","Vilken kanal vi väljer"],a:[0,2]},
+{s:1,q:"Vad handlar den kommunicerande dimensionen (Gerbner) om?",o:["Hur vi förmedlar vår tolkning vidare","Hur vi uppfattar verkligheten","Hur ögonen tar in stimuli","Hur hjärnan sorterar bort intryck"],a:[0]},
+{s:1,q:"I vilken ordning går kommunikationskedjan?",o:["Verklighet → Perception → Tolkning → Kommunikation → Påverkan","Perception → Verklighet → Kommunikation → Tolkning → Påverkan","Kommunikation → Verklighet → Påverkan → Perception → Tolkning","Tolkning → Perception → Verklighet → Påverkan → Kommunikation"],a:[0]},
+{s:1,q:"Vad formar vår visuella och auditiva perception?",o:["Tidigare erfarenheter","Känslor","Värderingar","Ingenting – perceptionen är helt objektiv"],a:[0,1,2]},
+{s:1,q:"Vad tolkar vi med visuell perception?",o:["Ansiktsuttryck","Gester","Färger","Tonfall"],a:[0,1,2],e:"Tonfall hör till auditiv perception."},
+{s:1,q:"Vad tolkar vi med auditiv perception?",o:["Tonfall","Pauser","Röstläge","Klädsel"],a:[0,1,2]},
+{s:1,q:"Vad är verbal kommunikation?",o:["Talade ord","Skrivna ord","Klädsel","Ansiktsuttryck"],a:[0,1],e:"Verbal = språk och ord. OBS: checklistan räknar även tonfall och röststyrka till det verbala, medan ordlistan räknar röstläge som icke-verbalt – fråga läraren om det dyker upp!"},
+{s:1,q:"Vilka är exempel på icke-verbal kommunikation?",o:["Kroppsspråk","Klädsel","Gester och blickar","Skrivna ord"],a:[0,1,2]},
+{s:1,q:"Vilka är exempel på synkron digital kommunikation?",o:["Telefon-/videosamtal","Direktchatt","E-post","SMS"],a:[0,1],e:"Synkron = svar i realtid."},
+{s:1,q:"Vilka är exempel på asynkron digital kommunikation?",o:["E-post","SMS","Videosamtal","Direktchatt i realtid"],a:[0,1],e:"Asynkron = tidsförskjutning mellan sändning och svar."},
+{s:1,q:"Vilka av följande är asynkron kommunikation?",o:["Telefonsamtal","Videomöte","Samtal i korridoren","Direktchatt i realtid"],a:[],e:"Alla dessa sker i realtid = synkrona."},
+
+// ---------- DEL 2 ----------
+{s:2,q:"Vilka hör till våra fem primära sinnen?",o:["Syn","Hörsel","Balanssinne","Lukt"],a:[0,1,3],e:"De fem: syn, hörsel, lukt, smak, känsel."},
+{s:2,q:"Vilka hör till våra fem primära sinnen?",o:["Smak","Känsel","Tidsuppfattning","Intuition"],a:[0,1]},
+{s:2,q:"Vad är stimuli?",o:["Extern information från omgivningen som når våra sinnesorgan","Hjärnans filter mot överbelastning","Mottagarens svar","Inre dialog"],a:[0]},
+{s:2,q:"Vad stämmer om selektiv perception?",o:["Den är hjärnans automatiska filter","Den skyddar mot kognitiv överbelastning","Den släpper bara fram ca 8–9 intryck per sekund till medvetandet","Den betyder att vi tar in alla intryck lika mycket"],a:[0,1,2]},
+{s:2,q:"Ungefär hur många intryck per sekund släpps fram till medvetandet?",o:["8–9","30","70","Miljontals"],a:[0],e:"Hjärnan sorterar bort miljontals bitar och släpper fram ca 8–9 per sekund."},
+{s:2,q:"Vad är 30/70-regeln kopplad till?",o:["Selektiv perception","Personligt revir","Turtagning","Hur mycket lyssnaren styr samtalet"],a:[0]},
+{s:2,q:"Vad fångar vår uppmärksamhet?",o:["Det mönsterbrytande","Det känslomässiga","Det som stillar ett behov","Det vanliga och förväntade"],a:[0,1,2]},
+{s:2,q:"Vilka ljud kan användas i kommunikation och påverkan enligt materialet?",o:["Hummanden","Suckar","”Ljudparfym”","Inga – bara ord räknas"],a:[0,1,2]},
+{s:2,q:"Vad kan förmedlas via beröring?",o:["Känslomässiga signaler","Trygghet","Medkänsla","Bara fakta, aldrig känslor"],a:[0,1,2]},
+{s:2,q:"Varför är beröring särskilt viktig under barnets första år?",o:["Den är avgörande för barnets utveckling och trygghet","Barnet förstår ord bättre än beröring","Beröring har ingen betydelse så tidigt","Barnet kommunicerar främst via e-post"],a:[0]},
+{s:2,q:"Hur stort är det personliga reviret i Sverige?",o:["Ca 1 meter","Ungefär en armslängd","Ca 3 meter","Ca 20 cm"],a:[0,1]},
+{s:2,q:"Vad stämmer om avståndszoner i olika kulturer?",o:["De skiljer sig mellan kulturer","I Latinamerika står man ofta närmare varandra","I Japan håller man ofta större avstånd","Alla kulturer har exakt samma avstånd"],a:[0,1,2]},
+{s:2,q:"Hur stor del av budskapet står kroppsspråket för enligt modellen?",o:["65 %","30 %","5 %","50 %"],a:[0]},
+{s:2,q:"Hur stor del av budskapet står rösten/tonfallet för?",o:["65 %","30 %","5 %","80 %"],a:[1]},
+{s:2,q:"Hur stor del av budskapet står orden för?",o:["65 %","30 %","5 %","20 %"],a:[2]},
+{s:2,q:"Vilka är exempel på omedvetna kroppssignaler?",o:["Lutat huvud","Vidgade pupiller","Höjda axlar","Ett inövat tal"],a:[0,1,2]},
+{s:2,q:"Vad är dubbla budskap?",o:["När ord och kroppsspråk motsäger varandra","Att säga ”jag är glad” med en ledsen min","När två personer säger samma sak","Att upprepa sitt budskap två gånger"],a:[0,1]},
+{s:2,q:"Vad ingår i T-zonen?",o:["Ögon","Näsa","Mun","Öron"],a:[0,1,2]},
+{s:2,q:"Varför är T-zonen viktig?",o:["Den fungerar som återkoppling","Vi läser av avsikter och känslor där","Den avslöjar vilken kultur man kommer ifrån","Den styr turtagningen ensam"],a:[0,1]},
+{s:2,q:"Vilka hör till de 6 universella ansiktsuttrycken?",o:["Glad","Avsky","Förvånad","Skam"],a:[0,1,2],e:"De sex: glad, arg, ledsen, rädd, förvånad, avsky."},
+{s:2,q:"Vilka hör till de 6 universella ansiktsuttrycken?",o:["Arg","Ledsen","Rädd","Förälskad"],a:[0,1,2]},
+{s:2,q:"Vilka hör till de 6 universella ansiktsuttrycken?",o:["Stolt","Uttråkad","Generad","Svartsjuk"],a:[],e:"Ingen av dessa. De sex: glad, arg, ledsen, rädd, förvånad, avsky."},
+{s:2,q:"Vad stämmer om de universella ansiktsuttrycken?",o:["De tolkas likadant över hela världen","De är oberoende av kultur","De är sex till antalet","De gäller bara i Europa"],a:[0,1,2]},
+{s:2,q:"Vad innebär ett öppet centrum?",o:["Överkropp och ansikte riktas mot mottagaren","Inga skärmande armar","Utstrålar trygghet och tillgänglighet","Armarna korsade över bröstet"],a:[0,1,2]},
+{s:2,q:"Hur länge håller man normalt en blick?",o:["2–3 sekunder","Under en halv sekund","Ca 10 sekunder","Hela samtalet utan avbrott"],a:[0]},
+{s:2,q:"Vad kan vidgade pupiller signalera?",o:["Intresse","Positivitet","Stress","Misstro"],a:[0,1]},
+{s:2,q:"Vad kan små pupiller signalera?",o:["Stress","Misstro","Starkt ljus","Intresse"],a:[0,1,2]},
+{s:2,q:"Blicken går upp åt höger. Vad gör personen enligt materialet?",o:["Konstruerar bilder","Minns bilder","Känner känslor","För en inre dialog"],a:[0]},
+{s:2,q:"Blicken går upp åt vänster. Vad gör personen enligt materialet?",o:["Konstruerar bilder","Minns bilder","Känner känslor","För en inre dialog"],a:[1]},
+{s:2,q:"Blicken går ner åt höger. Vad gör personen enligt materialet?",o:["Konstruerar bilder","Minns bilder","Känner känslor","För en inre dialog"],a:[2]},
+{s:2,q:"Blicken går ner åt vänster. Vad gör personen enligt materialet?",o:["Konstruerar bilder","Minns bilder","Känner känslor","För en inre dialog"],a:[3]},
+{s:2,q:"Vad stämmer om djup magandning?",o:["Sänker pulsen","Ger en stabil röst","Uppstår vid stress","Gör rösten tunn"],a:[0,1]},
+{s:2,q:"Vad stämmer om ytlig bröstandning?",o:["Uppstår vid stress/spänning","Gör rösten tunn","Sänker pulsen","Ger en stabil röst"],a:[0,1]},
+{s:2,q:"Vad signalerar händerna bakom ryggen enligt materialet?",o:["Trygghet","”Blottat hjärta”","Nervositet","Ilska"],a:[0,1]},
+{s:2,q:"Vad kan grepp om armen eller gester mot ansiktet signalera, jämfört med händerna bakom ryggen?",o:["Osäkerhet eller nervositet","Samma trygghet","Total avslappning","Att man vill ha ordet"],a:[0]},
+{s:2,q:"Vad kan klädsel kommunicera?",o:["Status","Grupptillhörighet","Kulturell tillhörighet","Ingenting alls"],a:[0,1,2]},
+{s:2,q:"Vad stämmer om gester som ”tummen upp” och ”OK-tecknet”?",o:["De kan betyda olika saker i olika kulturer","De betyder exakt samma sak i hela världen","De är alltid positiva överallt","De räknas som verbal kommunikation"],a:[0]},
+
+// ---------- DEL 3 ----------
+{s:3,q:"Hur beskrivs samtalet i materialet?",o:["Som den primära bron mellan människor","Som enbart informationsöverföring","Som envägskommunikation","Som brus"],a:[0]},
+{s:3,q:"Vad är intrapersonell kommunikation?",o:["Den inre dialogen med sig själv","Det som sker när vi tänker och fattar beslut","Ett samtal mellan två personer","En gruppdiskussion"],a:[0,1]},
+{s:3,q:"Vad är interpersonell kommunikation?",o:["Direkt utbyte med andra","Samspel mellan två eller flera personer","Den inre dialogen","Att tänka igenom ett beslut ensam"],a:[0,1]},
+{s:3,q:"Varför samtalar vi?",o:["För att informera","För att förändra","För att försvara","För att ställa frågor"],a:[0,1,2,3]},
+{s:3,q:"Vad stämmer om samtalsnormer?",o:["De är oskrivna regler","De upptäcks ofta först när någon bryter mot dem","Exempel: att inte avbryta och inte tala i mun på varandra","De står nedskrivna i lagen"],a:[0,1,2]},
+{s:3,q:"Efter hur lång tystnad brukar den svenska samtalskulturen reagera?",o:["Mer än ca 1–2 sekunder","Mer än 10 sekunder","Mer än en minut","Svenskar reagerar aldrig på tystnad"],a:[0]},
+{s:3,q:"Vilka är principer för det goda samtalet?",o:["Ömsesidighet","Respekt","Aktivt lyssnande","Att vinna diskussionen"],a:[0,1,2]},
+{s:3,q:"Vilka är principer för det goda samtalet?",o:["Klarhet","Anpassning efter sammanhanget","Att alltid ha sista ordet","Att prata så mycket som möjligt"],a:[0,1]},
+{s:3,q:"Vad innebär det att språket fungerar som en kod?",o:["Sändare och mottagare behöver samma ”nyckel”","Mottagaren måste avkoda budskapet","Alla förstår alla ord på samma sätt","Kod betyder bara datorspråk"],a:[0,1]},
+{s:3,q:"Vad kan orsaka kommunikationsglapp?",o:["Slang och interna koder","Dialekter","Fackuttryck/expertspråk","Ett gemensamt och tydligt språk"],a:[0,1,2]},
+{s:3,q:"När kan ord byta innebörd?",o:["Över generationer","Beroende på sammanhang","Vid ironi eller sarkasm","Aldrig – ord betyder alltid samma sak"],a:[0,1,2]},
+{s:3,q:"Vad är turtagning?",o:["Växelspelet om vem som har ordet","Att byta plats i rummet","Att ta tur att vara tyst hela tiden","En typ av brus"],a:[0]},
+{s:3,q:"Hur regleras vem som har ordet?",o:["Blickkontakt","Pauser","Röstläge","Klädsel"],a:[0,1,2]},
+{s:3,q:"Hur kan man behålla ordet?",o:["Använda utfyllnadsord (”eh…”, ”öh…”)","Höja röstläget","Harkla sig","Nicka åt den andra"],a:[0,1],e:"Harkling och nickning är sätt att ta över ordet."},
+{s:3,q:"Hur kan man ta över ordet?",o:["Huvudnickningar","Harklingar","Ögonkontakt","Gester"],a:[0,1,2,3]},
+{s:3,q:"Vilka av följande är strategier för att TA ÖVER ordet?",o:["Säga ”eh… öh…” utan paus","Titta ner i bordet","Vända sig bort","Tala lägre och lägre"],a:[],e:"Inget av dem – utfyllnadsord används för att behålla ordet. Ta över: nickningar, harklingar, ögonkontakt, gester."},
+{s:3,q:"Vad beskriver pingismetaforen?",o:["Samtalet som en match","Ordet spelas fram och tillbaka som en boll","Att den som pratar mest vinner","Att man ska slå hårt med argument"],a:[0,1]},
+
+// ---------- DEL 4 ----------
+{s:4,q:"Hur stor del av samtalets kvalitet kan styras av lyssnaren?",o:["Upp till 80 %","5 %","30 %","65 %"],a:[0]},
+{s:4,q:"Vad kallas lyssnaren i materialet?",o:["Kvalitetsgaranten","Bruset","Sändaren","Avbrytaren"],a:[0]},
+{s:4,q:"Vad avgör lyssnaren?",o:["Om budskapet når fram","Om budskapet går förlorat i brus","Vilket språk sändaren talar","Sändarens dialekt"],a:[0,1]},
+{s:4,q:"Vad innebär aktivt lyssnande?",o:["Aktivera alla sinnen","Repetera nyckelord internt","Ge konstruktiv återkoppling","Vänta på sin tur att prata"],a:[0,1,2]},
+{s:4,q:"Vad stämmer om hjärnans ”tidsöverskott”?",o:["Vi tänker snabbare än en person talar","Man talar ca 100+ ord per minut","En god lyssnare använder överskottet till analys","Det ska användas till att planera sin egen replik"],a:[0,1,2]},
+{s:4,q:"Vad är passivt lyssnande?",o:["Att se intresserad ut utan att ta emot budskapet","Att vika sig för informationströtthet","Att ge konstruktiv återkoppling","Att ställa kontrollfrågor"],a:[0,1]},
+{s:4,q:"Vilka kan vara orsaker till passivt lyssnande?",o:["Sömnbrist","Ojämnt blodsocker/dålig kost","Skärmvanor","Personliga bekymmer"],a:[0,1,2,3]},
+{s:4,q:"Vad är informationströtthet?",o:["När hjärnan blir överbelastad och slutar ta emot ny information","När man har för lite information","En typ av aktivt lyssnande","Ett ansiktsuttryck"],a:[0]},
+{s:4,q:"Vad kännetecknar ”den ivriga lyssnaren”?",o:["Är upptagen av vad hen själv ska säga","Klipper av mitt i en mening","Lyssnar aktivt med alla sinnen","Ställer kontrollfrågor"],a:[0]},
+{s:4,q:"Vad kännetecknar ”avbrytaren”?",o:["Är upptagen av vad hen själv ska säga","Klipper av den andra mitt i en mening","Väntar tålmodigt","Ger konstruktiv återkoppling"],a:[1]},
+{s:4,q:"Vilka är exempel på icke-lyssnande?",o:["Den ivriga lyssnaren","Avbrytaren","Passivt lyssnande","Att stämma av med kontrollfrågor"],a:[0,1,2]},
+{s:4,q:"Vad visar forskningen vid Uppsala universitet?",o:["”Berätta mer” upplevs inbjudande","”Varför”-frågor kan upplevas anklagande","”Varför”-frågor hjälper bäst att öppna upp","Öppna uppmaningar hjälper personen att utveckla sina tankar"],a:[0,1,3]},
+{s:4,q:"Vilken formulering följer ”Berätta mer”-tekniken bäst?",o:["”Berätta mer om hur det kändes.”","”Varför gjorde du så?”","”Varför sa du inget?”","”Det där var dumt.”"],a:[0]},
+{s:4,q:"Vad är empati/medkänsla i ett samtal?",o:["Att sätta sig in i en annan persons känslor","Att våga lyssna utan att ha färdiga lösningar","Att genast ge råd","Att byta ämne till sig själv"],a:[0,1]},
+{s:4,q:"Vad är det viktigaste medlet för att visa medkänsla enligt materialet?",o:["Att lyssna","Att ge lösningar direkt","Att prata om egna erfarenheter","Att undvika ögonkontakt"],a:[0]},
+{s:4,q:"Vilka är regler för den goda lyssnaren?",o:["Visa respekt","Använda ett aktivt kroppsspråk","Hålla avspänd ögonkontakt","Stirra intensivt utan att blinka"],a:[0,1,2]},
+{s:4,q:"Vilka är regler för den goda lyssnaren?",o:["Våga pausa","Stämma av med kontrollfrågor vid osäkerhet","Avbryta för att visa engagemang","Fylla varje tystnad direkt"],a:[0,1]},
+{s:4,q:"Vilka av följande är tecken på aktivt lyssnande?",o:["Titta på mobilen","Avbryta","Tänka på sin egen replik","Se intresserad ut utan att ta in något"],a:[],e:"Inget av dem – alla är tecken på icke-lyssnande eller passivt lyssnande."}
+];
+
+const NONE = "Inget av alternativen";
+let deck=[], idx=0, score=0, chosen=new Set(), answered=false, wrongs=[], picked={1:1,2:1,3:1,4:1}, shuffleOn=true;
+
+const app=document.getElementById('app'), foot=document.getElementById('foot');
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function start(){
+  const counts={1:0,2:0,3:0,4:0}; Q.forEach(q=>counts[q.s]++);
+  app.innerHTML=`
+    <h1>Kommunikation, samspel & lyssnande</h1>
+    <p class="sub">${Q.length} frågor. Ibland är flera svar rätt, ibland inget – då väljer du ”${NONE}”.</p>
+    <div class="card">
+      <div class="tag">Välj delar</div>
+      ${Object.entries(SECTIONS).map(([k,v])=>`
+        <label class="sec"><input type="checkbox" data-s="${k}" ${picked[k]?'checked':''}>
+        <div>${k}. ${v}<small>${counts[k]} frågor</small></div></label>`).join('')}
+      <div class="row">
+        <button class="chip ${shuffleOn?'on':''}" id="shufBtn">Blanda ordningen</button>
+      </div>
+    </div>`;
+  app.querySelectorAll('input[data-s]').forEach(c=>c.onchange=()=>{picked[c.dataset.s]=c.checked?1:0;startFoot()});
+  document.getElementById('shufBtn').onclick=e=>{shuffleOn=!shuffleOn;e.target.classList.toggle('on',shuffleOn)};
+  startFoot();
+}
+function startFoot(){
+  const n=Q.filter(q=>picked[q.s]).length;
+  foot.innerHTML=`<button class="btn" id="go" ${n?'':'disabled'}>Starta (${n} frågor)</button>`;
+  document.getElementById('go').onclick=()=>begin(Q.filter(q=>picked[q.s]));
+}
+function begin(list){
+  deck=(shuffleOn?shuf(list):list.slice()).map(q=>{
+    const opts=q.o.map((t,i)=>({t,ok:q.a.includes(i)}));
+    return {...q,opts:shuffleOn?shuf(opts):opts};
+  });
+  idx=0;score=0;wrongs=[];show();
+}
+function show(){
+  const q=deck[idx]; chosen=new Set(); answered=false;
+  const all=[...q.opts,{t:NONE,ok:q.a.length===0,none:true}];
+  q.all=all;
+  app.innerHTML=`
+    <div class="bar"><div class="prog"><i style="width:${idx/deck.length*100}%"></i></div>
+      <div class="stats"><span>Fråga ${idx+1} av ${deck.length}</span><span>Rätt: ${score}</span></div></div>
+    <div class="card">
+      <div class="tag">${q.s}. ${SECTIONS[q.s]}</div>
+      <p class="q">${esc(q.q)}</p>
+      <p class="hint">Välj alla som stämmer.</p>
+      <div id="opts">${all.map((o,i)=>`<button class="opt${o.none?' none':''}" data-i="${i}"><span class="box"></span><span>${esc(o.t)}</span><span class="mark"></span></button>`).join('')}</div>
+      <div id="fb"></div>
+    </div>`;
+  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>toggle(+b.dataset.i));
+  setFoot();
+  window.scrollTo(0,0);
+}
+function toggle(i){
+  if(answered)return;
+  const q=deck[idx], noneI=q.all.length-1;
+  if(chosen.has(i))chosen.delete(i);
+  else{ if(i===noneI)chosen.clear(); else chosen.delete(noneI); chosen.add(i); }
+  app.querySelectorAll('.opt').forEach(b=>{const on=chosen.has(+b.dataset.i);b.classList.toggle('sel',on);b.querySelector('.box').textContent=on?'✓':''});
+  setFoot();
+}
+function setFoot(){
+  if(!answered){
+    foot.innerHTML=`<button class="btn ghost" id="quit">Avsluta</button><button class="btn" id="chk" ${chosen.size?'':'disabled'}>Svara</button>`;
+    document.getElementById('chk').onclick=check;
+  }else{
+    const last=idx===deck.length-1;
+    foot.innerHTML=`<button class="btn ghost" id="quit">Avsluta</button><button class="btn" id="nx">${last?'Se resultat':'Nästa'}</button>`;
+    document.getElementById('nx').onclick=()=>{ if(last)result(); else {idx++;show();} };
+  }
+  document.getElementById('quit').onclick=()=>{ if(idx>0||answered)result(); else start(); };
+}
+function check(){
+  answered=true;
+  const q=deck[idx];
+  let correct=true;
+  q.all.forEach((o,i)=>{ if(o.ok!==chosen.has(i))correct=false; });
+  app.querySelectorAll('.opt').forEach(b=>{
+    const i=+b.dataset.i,o=q.all[i],sel=chosen.has(i),m=b.querySelector('.mark');
+    b.classList.remove('sel');
+    if(o.ok&&sel){b.classList.add('right');m.textContent='Rätt ✓'}
+    else if(!o.ok&&sel){b.classList.add('wrong');m.textContent='Fel ✗'}
+    else if(o.ok&&!sel){b.classList.add('missed');m.textContent='Missad'}
+  });
+  const rightTxt=q.all.filter(o=>o.ok).map(o=>o.t);
+  if(correct)score++; else wrongs.push({q:q.q,right:rightTxt,yours:q.all.filter((o,i)=>chosen.has(i)).map(o=>o.t),e:q.e,src:q});
+  document.getElementById('fb').innerHTML=`<div class="fb ${correct?'ok':'no'}"><b>${correct?'Helt rätt!':'Inte riktigt.'}</b>${correct?'':'Rätt svar: '+rightTxt.map(esc).join(' • ')+'<br>'}${q.e?esc(q.e):''}</div>`;
+  setFoot();
+  setTimeout(()=>document.getElementById('fb').scrollIntoView({behavior:'smooth',block:'nearest'}),50);
+}
+function result(){
+  const done=idx+(answered?1:0);
+  const pct=done?Math.round(score/done*100):0;
+  const msg=pct>=90?'Superbra – du är redo!':pct>=70?'Bra jobbat! Repetera felen nedan.':pct>=50?'På god väg. Kör felen igen!':'Fortsätt öva – du fixar det!';
+  app.innerHTML=`
+    <h1>Resultat</h1>
+    <div class="card" style="text-align:center">
+      <div class="big">${score}/${done}</div><div>${pct} % rätt</div><p class="sub" style="margin:8px 0 0">${msg}</p>
+    </div>
+    ${wrongs.length?`<div class="card"><div class="tag">Att repetera (${wrongs.length})</div>
+      ${wrongs.map(w=>`<div class="rev"><div class="rq">${esc(w.q)}</div>
+        <div class="ra">Rätt: ${w.right.map(esc).join(' • ')}</div>
+        <div class="ry">Ditt svar: ${w.yours.map(esc).join(' • ')}</div>
+        ${w.e?`<div class="sub" style="margin:4px 0 0;font-size:.85rem">${esc(w.e)}</div>`:''}</div>`).join('')}</div>`:''}`;
+  foot.innerHTML=(wrongs.length?`<button class="btn" id="rw">Öva på felen</button>`:'')+`<button class="btn ${wrongs.length?'ghost':''}" id="rs">Börja om</button>`;
+  if(wrongs.length)document.getElementById('rw').onclick=()=>begin(wrongs.map(w=>{const {opts,all,...rest}=w.src;return rest}));
+  document.getElementById('rs').onclick=start;
+  window.scrollTo(0,0);
+}
+start();
+</script>
+</body>
+</html>
