@@ -1,0 +1,1129 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#172d28">
+<title>Revolutionernas tidevarv · Historiequiz</title>
+<style>
+:root{color-scheme:light;--bg:#f4f1e8;--paper:#fffdf7;--ink:#172d28;--muted:#526159;--green:#204e40;--line:#d7dcd0;--accent:#e7b771;--light:#e9eee5;--red:#8c392b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 system-ui,sans-serif}
+button,textarea{font:inherit}
+button{cursor:pointer;min-height:48px;color:inherit}
+button:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #977039;outline-offset:3px}
+button:disabled{cursor:default}
+h1,h2,h3,p{margin:0}
+h1,h2{font-family:Georgia,serif;font-weight:normal;line-height:1.04}
+h1{font-size:clamp(2.6rem,7.8vw,5.9rem);letter-spacing:-.06em;max-width:780px}
+h2{font-size:clamp(1.95rem,5vw,3rem);letter-spacing:-.035em}
+a{color:inherit}
+.wrap{width:min(1050px,calc(100% - 40px));margin:auto}
+header{background:#172d28;color:#fbf5e5}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid #ffffff36}
+.brand{font-weight:750;letter-spacing:.11em;font-size:.78rem;text-transform:uppercase}
+.top .quiet{color:#fbf5e5;border-color:#ffffff64}
+.hero{padding:clamp(30px,7vw,85px) 0}
+.eyebrow{font-weight:750;letter-spacing:.13em;text-transform:uppercase;color:#b87535;font-size:.74rem;line-height:1.45}
+.hero .eyebrow{color:var(--accent);margin-bottom:13px}
+.intro{margin-top:19px;color:#e0e8db;font-size:1.05rem;max-width:45ch}
+.timeline{list-style:none;padding:0;display:grid;grid-template-columns:repeat(4,1fr);margin:29px 0 0;max-width:720px}
+.timeline li{position:relative;border-top:1px solid #e7b77185;padding:11px 6px 0 0;font-size:.79rem;line-height:1.3}
+.timeline li::before{content:"";position:absolute;top:-4px;left:0;width:7px;height:7px;border-radius:50%;background:var(--accent)}
+.timeline strong{display:block;color:var(--accent);margin-bottom:3px;font-size:.82rem}
+main{padding:26px 0 44px}
+.dashboard{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px}
+.panel,.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,4vw,27px);min-width:0}
+.panel + .panel{margin-top:16px}
+.panel h2,.card h2{margin-bottom:13px}
+.section-intro{color:var(--muted);margin:5px 0 15px}
+.topic-list{display:grid;gap:8px;margin-top:16px}
+.topic{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;background:transparent;border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;font-weight:650}
+.topic[aria-pressed=true]{background:var(--light);border-color:#6b8576}
+.topic small{font-weight:500;display:block;color:var(--muted);font-size:.82rem}
+.topic .arrow{font-size:1.15rem;color:var(--green)}
+.primary,.quiet{border-radius:9px;padding:10px 16px;font-weight:700}
+.primary{border:1px solid var(--green);background:var(--green);color:white}
+.primary:disabled,.quiet:disabled{opacity:.55}
+.quiet{border:1px solid #9fa99e;background:transparent}
+.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:17px}
+.actions button{flex:1 1 10rem}
+.score{font-family:Georgia,serif;font-size:2rem;color:var(--green)}
+.progress{display:block;width:100%;height:8px;border:0;border-radius:10px;background:#dce4da;overflow:hidden;appearance:none}
+.progress::-webkit-progress-bar{background:#dce4da}
+.progress::-webkit-progress-value{background:var(--green)}
+.progress::-moz-progress-bar{background:var(--green)}
+.progress-copy,.source{font-size:.85rem;color:var(--muted);margin-top:8px}
+.quiz{max-width:740px;margin:auto}
+.quiz .card,.reason{margin-top:14px}
+.quiz h2{line-height:1.14;font-size:clamp(1.55rem,4vw,2.4rem)}
+.options{display:grid;gap:8px;margin-top:15px}
+.option{display:flex;align-items:center;gap:11px;text-align:left;width:100%;border:1px solid var(--line);border-radius:10px;background:#fff;padding:11px 13px}
+.option[aria-pressed=true]{border-color:var(--green);background:#e8efe7}
+.option.good{border-color:var(--green);background:#e3efe3}
+.option.bad{border-color:var(--red);background:#f8e6e1}
+.letter{flex:none;display:grid;place-items:center;width:27px;height:27px;background:#f0f2eb;border-radius:50%;font-weight:750;font-size:.82rem}
+.feedback{margin-top:16px;padding:15px;background:#edf2e8;border-radius:10px;overflow-wrap:anywhere}
+.feedback.incorrect{background:#faeee6}
+.feedback h3{margin-bottom:4px;font-size:1rem}
+.question-meta{margin-bottom:12px}
+textarea{width:100%;display:block;border:1px solid #9fa99e;border-radius:9px;min-height:115px;margin-top:6px;padding:10px;background:#fff;color:var(--ink);resize:vertical}
+label{display:block;margin-top:14px;font-weight:650}
+summary{cursor:pointer;font-weight:700;min-height:42px;padding:10px 0}
+summary + p{margin-bottom:8px}
+.sources{margin-top:20px}
+.sources ol{padding-left:22px}
+.sources li{margin-bottom:3px}
+.result-list{padding-left:22px}
+.result-list li{margin-bottom:10px}
+.status{margin-top:10px}
+[hidden]{display:none!important}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:700px){.dashboard{grid-template-columns:1fr;gap:16px}.wrap{width:calc(100% - 28px)}.intro{margin-top:13px}.timeline{margin-top:22px}.timeline li{font-size:.71rem}.timeline strong{font-size:.75rem}main{padding-top:16px}}
+@media(max-width:340px){.timeline{grid-template-columns:repeat(2,1fr);row-gap:14px}.top .quiet{padding-inline:9px}}
+@media(prefers-reduced-motion:no-preference){button:not(:disabled):hover{filter:brightness(.95)}}
+</style>
+</head>
+<body>
+<header>
+<div class="wrap">
+<div class="top"><span class="brand">Historia 1b · Provträning</span><button type="button" class="quiet" id="home-button" hidden>Ämnen</button></div>
+<div class="hero" id="hero">
+<p class="eyebrow">1600-talet till 1800-talet</p>
+<h1>Revolutionernas tidevarv</h1>
+<p class="intro">Träna på världshandel, upplysning och revolutioner. Välj ett ämne eller blanda frågor från hela kapitlet.</p>
+<ol class="timeline" aria-label="Historiska hållpunkter">
+<li><strong>1600-talet</strong>Naturvetenskap</li><li><strong>1700-talet</strong>Upplysningen</li><li><strong>1789</strong>Bastiljen stormas</li><li><strong>1800-talet</strong>Industrin växer</li>
+</ol>
+</div>
+</div>
+</header>
+<main class="wrap" id="app"></main>
+<noscript><p class="wrap">Aktivera JavaScript i webbläsaren för att använda quizet.</p></noscript>
+<script>
+"use strict";
+const bank = [
+  {
+    "id": 1,
+    "topic": 1,
+    "ref": "02",
+    "question": "Vilken rutt beskriver triangelhandeln?",
+    "options": [
+      "Europa → Västafrika → Amerika → Europa",
+      "Europa → Indien → Kina → Europa",
+      "Amerika → Kina → Europa → Amerika"
+    ],
+    "explain": "Europeiska handelsvaror byttes mot förslavade människor i Afrika. De tvingades till Amerika. Socker och tobak skeppades tillbaka till Europa."
+  },
+  {
+    "id": 2,
+    "topic": 1,
+    "ref": "03",
+    "question": "Vilken kolonialmakt behärskade Brasilien på 1700-talet?",
+    "options": [
+      "Portugal",
+      "Spanien",
+      "Frankrike"
+    ],
+    "explain": "Spanien gjorde anspråk på stora delar av övriga Syd- och Centralamerika. Storbritannien och Frankrike hade viktiga kolonier i Nordamerika. Flera europeiska stater hade kolonier i Karibien."
+  },
+  {
+    "id": 3,
+    "topic": 1,
+    "ref": "03",
+    "question": "Vad var ett plantage?",
+    "options": [
+      "En stor odling inriktad på en marknadsgröda, som socker",
+      "En handelsstation för silver",
+      "En by där varje gård odlade för eget bruk"
+    ],
+    "explain": "Plantager producerade stora mängder exempelvis socker eller tobak för export. Vinsterna byggde ofta på tvångsarbete."
+  },
+  {
+    "id": 4,
+    "topic": 1,
+    "ref": "03",
+    "question": "Vad förklarar att plantageägarna använde förslavade afrikaner?",
+    "options": [
+      "De ville säkra arbetskraft till odlingarna genom tvång och kunde köpa människor via slavhandeln.",
+      "Europeiska lagar krävde att odlarna anställde lönearbetare från Afrika.",
+      "De nya grödorna gick bara att odla med teknik från Afrika."
+    ],
+    "explain": "Den europeiska efterfrågan på kolonialvaror drev arbetskraftsbehovet. I många områden hade dessutom ursprungsbefolkningen minskat kraftigt genom sjukdomar och kolonialt våld."
+  },
+  {
+    "id": 5,
+    "topic": 1,
+    "ref": "04",
+    "question": "Varför grundade européerna relativt få kolonier i Afrika under den tidiga slavhandeln?",
+    "options": [
+      "De kunde handla vid kusten och mötte hinder som tropiska sjukdomar.",
+      "De hade redan erövrat större delen av Afrikas inland.",
+      "Det fanns inga afrikanska handelspartner vid kusten."
+    ],
+    "explain": "Handeln sköttes ofta från kuststationer. Lokala makthavare kontrollerade handeln och européer drabbades hårt av bland annat malaria och gula febern."
+  },
+  {
+    "id": 6,
+    "topic": 1,
+    "ref": "04",
+    "question": "Hur kunde slavhandeln förstärka konflikter i Västafrika?",
+    "options": [
+      "Vapen från handeln kunde användas vid nya räder för att tillfångata människor.",
+      "Slavhandeln ledde till att europeiska handlare slutade sälja vapen.",
+      "Vapen ersattes av silver och räderna upphörde."
+    ],
+    "explain": "Vissa makthavare stärkte sin ställning medan andra samhällen splittrades och förlorade stora delar av sin befolkning."
+  },
+  {
+    "id": 7,
+    "topic": 1,
+    "ref": "05",
+    "question": "Vilken kedja binder samman Amerika med handeln i Kina?",
+    "options": [
+      "Silver från amerikanska gruvor användes för att köpa asiatiska varor.",
+      "Kinesiskt silver användes främst för att köpa amerikanskt porslin.",
+      "Tobak från Kina betalade för europeiskt silver i Amerika."
+    ],
+    "explain": "Te, porslin, bomullstyger och kryddor var viktiga asiatiska handelsvaror. Amerikanskt silver knöt handeln över Atlanten till den asiatiska."
+  },
+  {
+    "id": 8,
+    "topic": 1,
+    "ref": "05",
+    "question": "Vad kallade européerna ”den nya världen”?",
+    "options": [
+      "Amerika",
+      "Asien",
+      "Afrika"
+    ],
+    "explain": "Indelningen speglar ett europeiskt perspektiv. Europa, Afrika och Asien räknades till den gamla världen."
+  },
+  {
+    "id": 9,
+    "topic": 2,
+    "ref": "06",
+    "question": "Hur kunde 1600-talets naturvetenskap bana väg för upplysningen?",
+    "options": [
+      "Observationer och beräkningar visade att gamla auktoriteter kunde ifrågasättas.",
+      "Forskare visade att samhällsproblem bara kunde lösas med ärvda traditioner.",
+      "Vetenskapen övergav försök och mätningar till förmån för antika texter."
+    ],
+    "explain": "Galileis forskning utmanade den geocentriska världsbilden. Newton visade att samma naturlagar kunde förklara rörelser på jorden och i himlen."
+  },
+  {
+    "id": 10,
+    "topic": 2,
+    "ref": "06",
+    "question": "Vad gjorde Encyklopedin typisk för upplysningen?",
+    "options": [
+      "Den samlade och spred kunskap om bland annat vetenskap och hantverk.",
+      "Den slog fast vilken rang olika stånd skulle ha.",
+      "Den samlade enbart kyrkliga föreskrifter."
+    ],
+    "explain": "Diderots och d’Alemberts Encyklopedi uttryckte tanken att tillgänglig kunskap kunde göra praktisk nytta och bidra till framsteg."
+  },
+  {
+    "id": 11,
+    "topic": 2,
+    "ref": "06",
+    "question": "Vad betyder liknelsen ”ett oskrivet blad”?",
+    "options": [
+      "Erfarenheter formar människans kunskap och föreställningar.",
+      "Människan föds med all den kunskap hon kommer att behöva.",
+      "Vuxna människor kan aldrig ändra sina åsikter."
+    ],
+    "explain": "Lockes syn på erfarenhet gjorde uppfostran, utbildning och samhällsmiljö viktiga för hur människor utvecklas."
+  },
+  {
+    "id": 12,
+    "topic": 2,
+    "ref": "07",
+    "question": "Varför var tanken om ett samhällskontrakt kontroversiell?",
+    "options": [
+      "Den gjorde folkets medgivande till grund för legitim makt.",
+      "Den gav kungen rätt att styra på Guds uppdrag.",
+      "Den byggde på att de politiska rättigheterna skulle vara ärftliga."
+    ],
+    "explain": "Hos Locke ska staten skydda naturliga rättigheter. Om den kränker dem kan folket göra motstånd."
+  },
+  {
+    "id": 13,
+    "topic": 2,
+    "ref": "07",
+    "question": "Vem förknippas med allmänviljan och folkets suveränitet?",
+    "options": [
+      "Rousseau",
+      "Montesquieu",
+      "Voltaire"
+    ],
+    "explain": "Rousseau menade att legitim lagstiftning utgår från medborgarna och deras gemensamma bästa, det han kallade allmänviljan."
+  },
+  {
+    "id": 14,
+    "topic": 2,
+    "ref": "07",
+    "question": "Vilken hållning passar bäst in på Voltaire?",
+    "options": [
+      "Försvara tolerans och yttrandefrihet. En upplyst monark kan genomföra reformer.",
+      "Låt en ärftlig aristokrati ensam avgöra vad folk får publicera.",
+      "Samla all offentlig makt hos en domstol."
+    ],
+    "explain": "Voltaire kritiserade religiös intolerans och förföljelse. Han hoppades också att reformvilliga härskare kunde använda sin makt för att modernisera samhället."
+  },
+  {
+    "id": 15,
+    "topic": 2,
+    "ref": "07",
+    "question": "Vilken lösning förknippas med Montesquieu?",
+    "options": [
+      "Dela upp den lagstiftande, verkställande och dömande makten.",
+      "Låt samma person stifta lagar, verkställa dem och döma.",
+      "Låt prästerskapet utse alla ledamöter i parlamentet."
+    ],
+    "explain": "Om makten fördelas mellan olika institutioner minskar risken för maktmissbruk."
+  },
+  {
+    "id": 16,
+    "topic": 2,
+    "ref": "07",
+    "question": "Vad kritiserade Mary Wollstonecraft?",
+    "options": [
+      "Att kvinnor förvägrades utbildning och sedan bedömdes som mindre förnuftiga.",
+      "Att alla barn skulle få lära sig att tänka självständigt.",
+      "Att kvinnor i hennes samtid hade mer politisk makt än män."
+    ],
+    "explain": "Hon hävdade att kvinnors underordning var en följd av uppfostran och villkor. Upplysningens principer skulle även gälla kvinnor."
+  },
+  {
+    "id": 17,
+    "topic": 2,
+    "ref": "08",
+    "question": "Vad gynnade upplysningens spridning i England och Nederländerna?",
+    "options": [
+      "En jämförelsevis fri offentlig debatt och en utvecklad ekonomi.",
+      "Starkare censur än i Frankrike.",
+      "Ett förbud mot att trycka böcker på andra språk."
+    ],
+    "explain": "Tryckta texter och offentlig debatt nådde större grupper. Censur och motstånd från kyrkliga och politiska makthavare begränsade spridningen i Frankrike, där flera centrala tänkare ändå verkade."
+  },
+  {
+    "id": 18,
+    "topic": 3,
+    "ref": "09",
+    "question": "Vilka var de tre stånden i Frankrike?",
+    "options": [
+      "Prästerskapet, adeln och tredje ståndet",
+      "Kungen, prästerskapet och adeln",
+      "Adeln, borgarna och bönderna"
+    ],
+    "explain": "Tredje ståndet omfattade alla utanför de två privilegierade stånden, från rika borgare till fattiga bönder."
+  },
+  {
+    "id": 19,
+    "topic": 3,
+    "ref": "09",
+    "question": "Vilket privilegium hade adeln?",
+    "options": [
+      "Tillgång till höga ämbeten och betydande skatteförmåner",
+      "Ensam skyldighet att betala böndernas avgifter",
+      "Rätt att utse alla ledamöter i tredje ståndet"
+    ],
+    "explain": "Ståndsprivilegier gav olika villkor inför staten. Bönder bar en stor del av skattebördan och betalade ofta avgifter till jordägare och kyrka."
+  },
+  {
+    "id": 20,
+    "topic": 3,
+    "ref": "10",
+    "question": "Vad gjorde den franska krisen akut på 1780-talet?",
+    "options": [
+      "Krigsskulder pressade staten och missväxt drev upp brödpriserna.",
+      "Industriell tillväxt i Frankrike gjorde att staten avskaffade alla skatter.",
+      "Billigt bröd minskade statens inkomster och ledde till militär upprustning."
+    ],
+    "explain": "Dyra krig, bland annat stödet till de amerikanska kolonisterna, ökade skulderna. Brittisk industrikonkurrens pressade franska hantverkare. Rådgivare ville att även privilegierade skulle bidra med skatt."
+  },
+  {
+    "id": 21,
+    "topic": 3,
+    "ref": "11",
+    "question": "Varför protesterade tredje ståndet mot röstreglerna?",
+    "options": [
+      "En röst per stånd gav adeln och prästerskapet ett övertag tillsammans.",
+      "Kungen ville ge varje ledamot samma röststyrka.",
+      "Prästerna fick en röst per ledamot medan de andra fick en röst per stad."
+    ],
+    "explain": "Tredje ståndet ville rösta per ledamot. Dess stora antal ombud gav ingen fördel när varje stånd bara hade en röst."
+  },
+  {
+    "id": 22,
+    "topic": 3,
+    "ref": "11",
+    "question": "Vad lovade deltagarna i eden i bollhuset?",
+    "options": [
+      "Att hålla ihop tills Frankrike fått en ny författning.",
+      "Att lägga ned nationalförsamlingen när Bastiljen stormats.",
+      "Att behålla det gamla ståndssystemet fram till nästa kungaval."
+    ],
+    "explain": "Eden i juni 1789 visade att församlingen gjorde anspråk på att förändra hur landet styrdes."
+  },
+  {
+    "id": 23,
+    "topic": 3,
+    "ref": "11",
+    "question": "Vilken ordning är riktig?",
+    "options": [
+      "Generalständerna → nationalförsamlingen → eden i bollhuset → Bastiljen",
+      "Bastiljen → generalständerna → eden i bollhuset → nationalförsamlingen",
+      "Eden i bollhuset → generalständerna → Bastiljen → nationalförsamlingen"
+    ],
+    "explain": "Generalständerna möttes i maj. I juni utropade tredje ståndet nationalförsamlingen och svor eden. Bastiljen stormades den 14 juli 1789."
+  },
+  {
+    "id": 24,
+    "topic": 3,
+    "ref": "11–12",
+    "question": "Hur försökte nationalförsamlingen stärka statens finanser?",
+    "options": [
+      "Den tog över kyrkans egendom och använde den som säkerhet för assignater.",
+      "Den avskaffade alla statens skulder med stöd av adelns privata banker.",
+      "Den sålde Versailles till Storbritannien."
+    ],
+    "explain": "Kyrkans egendom togs över av staten. Assignaterna knöts till den beslagtagna egendomen och kom att användas som betalningsmedel."
+  },
+  {
+    "id": 25,
+    "topic": 3,
+    "ref": "12",
+    "question": "Vilken förändring infördes före skräckväldet?",
+    "options": [
+      "Ståndsprivilegier avskaffades och en författning begränsade kungen.",
+      "Allmän och lika rösträtt infördes för kvinnor och män redan 1789.",
+      "Napoleon kröntes till kejsare."
+    ],
+    "explain": "Rättighetsförklaringen 1789 betonade frihet och likhet inför lagen. Författningen 1791 skapade en konstitutionell monarki. Kvinnor och många fattiga män saknade rösträtt."
+  },
+  {
+    "id": 26,
+    "topic": 3,
+    "ref": "13",
+    "question": "I vilken ordning föll kungamakten 1792–1793?",
+    "options": [
+      "Kungen arresterades → monarkin avskaffades → kungen avrättades.",
+      "Kungen avrättades → monarkin avskaffades → republikens krig inleddes.",
+      "Monarkin avskaffades → kungen flydde till England → han återinsattes."
+    ],
+    "explain": "Palatset stormades i augusti 1792. Republiken utropades i september och Ludvig XVI avrättades i januari 1793."
+  },
+  {
+    "id": 27,
+    "topic": 3,
+    "ref": "13–14",
+    "question": "Vilket påstående beskriver skräckväldet?",
+    "options": [
+      "Jakobinerna dominerade. Robespierre var central och misstänkta fiender fängslades eller avrättades.",
+      "Napoleon och kungens rådgivare bildade tillsammans en regering.",
+      "Nationalförsamlingen överlämnade makten till de tre stånden igen."
+    ],
+    "explain": "Under krig och uppror koncentrerades makten kring välfärdsutskottet. Misstänkta kontrarevolutionärer och politiska rivaler drabbades. Staten mobiliserade också genom allmän värnplikt."
+  },
+  {
+    "id": 28,
+    "topic": 3,
+    "ref": "15",
+    "question": "Varför accepterade många fransmän Napoleons enmannastyre?",
+    "options": [
+      "De förknippade honom med ordning efter revolutionsårens konflikter.",
+      "Han återinförde generalständerna och lät dem välja regering.",
+      "Frankrike slapp alla krig under hans regeringstid."
+    ],
+    "explain": "Napoleons militära framgångar och löfte om stabilitet gav honom stöd. Samtidigt begränsades politiskt inflytande och kritik genom censur och repression."
+  },
+  {
+    "id": 29,
+    "topic": 3,
+    "ref": "15",
+    "question": "Hur påverkade revolutionen Napoleons politik och karriär?",
+    "options": [
+      "Revolutionen öppnade höga poster för fler. I erövrade områden spreds reformer som likhet inför lagen.",
+      "Revolutionen gav bara högadeln rätt till högre officersposter.",
+      "Han avskaffade den franska lagstiftningen i alla områden han erövrade."
+    ],
+    "explain": "Napoleon kom från lågadeln och gjorde karriär i en omdanad armé. I delar av Europa avskaffades feodala privilegier och franska lagreformer infördes."
+  },
+  {
+    "id": 30,
+    "topic": 3,
+    "ref": "16",
+    "question": "Vad hände vid Wienkongressen 1814–1815?",
+    "options": [
+      "Stormakterna förhandlade om Europas ordning och maktbalans efter Napoleonkrigen.",
+      "Frankrike utropades till republik för första gången.",
+      "Spanien erkände Haitis självständighet från Frankrike."
+    ],
+    "explain": "Den europeiska ordningen byggdes om. I Frankrike återkom den bourbonska monarkin under Ludvig XVIII."
+  },
+  {
+    "id": 31,
+    "topic": 3,
+    "ref": "16",
+    "question": "Vad skiljde Haitis revolution från flera självständighetsrevolutioner i spanska Amerika?",
+    "options": [
+      "Haitis revolution bars upp av förslavade och tidigare förslavade. I spanska Amerika ledde ofta lokala eliter kampen.",
+      "Haiti förblev en fransk koloni, medan de spanska kolonierna avskaffade slaveriet överallt 1804.",
+      "Båda leddes direkt av den franska nationalförsamlingen."
+    ],
+    "explain": "Båda bröt europeiskt kolonialstyre. I Haiti var kampen mot slaveriet avgörande. I spanska Amerika var självständighet ofta förenlig med bestående sociala hierarkier."
+  },
+  {
+    "id": 32,
+    "topic": 4,
+    "ref": "18",
+    "question": "Varför började engelska tillverkare göra bomullstyg?",
+    "options": [
+      "Indiska bomullstyger visade att det fanns stor efterfrågan, och importen begränsades.",
+      "Ull och lin förbjöds i alla brittiska hushåll.",
+      "England började odla bomull i stora mängder."
+    ],
+    "explain": "Billiga och bekväma indiska tyger konkurrerade med inhemsk produktion. Importrestriktioner och efterfrågan gav utrymme för brittiska producenter."
+  },
+  {
+    "id": 33,
+    "topic": 4,
+    "ref": "18",
+    "question": "Vad var förlagssystemet?",
+    "options": [
+      "En köpman försåg hemarbetare med råvara och tog hand om den färdiga varan.",
+      "En fabrik hyrde ut maskiner till andra fabriker.",
+      "Arbetarna köpte allt material själva och sålde direkt till slutkunden."
+    ],
+    "explain": "Arbetet skedde i hemmen, men köpmannen organiserade produktionen och försäljningen."
+  },
+  {
+    "id": 34,
+    "topic": 4,
+    "ref": "18",
+    "question": "Vad innebär mekanisering?",
+    "options": [
+      "Arbetsmoment börjar utföras med maskiner.",
+      "Alla arbetare ersätts omedelbart av ångkraft.",
+      "En människa tillverkar alla delar av en produkt för hand."
+    ],
+    "explain": "En maskin kan drivas för hand, med vatten eller med ånga. När större maskiner och gemensam drivkraft behövdes samlades produktionen i fabriker."
+  },
+  {
+    "id": 35,
+    "topic": 4,
+    "ref": "19",
+    "question": "Vilket konkret problem drev fram tidiga ångmaskiner?",
+    "options": [
+      "Vatten behövde pumpas ur gruvor.",
+      "Textilfabriker behövde färga bomull snabbare.",
+      "Handelsfartyg behövde kunna navigera utan kompass."
+    ],
+    "explain": "Pumpar gjorde det möjligt att hålla djupare gruvor torra. Förbättrade ångmaskiner kunde senare driva fabriker och transporter."
+  },
+  {
+    "id": 36,
+    "topic": 4,
+    "ref": "19",
+    "question": "Vad bromsade järnframställningen före det breda genomslaget för stenkol och koks?",
+    "options": [
+      "Brist på skog begränsade tillgången på träkol.",
+      "Det fanns ingen järnmalm i Storbritannien.",
+      "Alla maskiner måste tillverkas av trä enligt lag."
+    ],
+    "explain": "Med koks, framställd ur stenkol, kunde järnframställningen växa utan samma beroende av träkol."
+  },
+  {
+    "id": 37,
+    "topic": 4,
+    "ref": "20",
+    "question": "Vilken kombination förklarar varför industrialiseringen tidigt tog fart i Storbritannien?",
+    "options": [
+      "Kol och järn, kapital, arbetskraft, handelsnätverk och efterfrågan.",
+      "Brist på kol, stängda marknader och en minskande befolkning.",
+      "Främst att all råbomull odlades i brittiska städer."
+    ],
+    "explain": "Jordbrukets förändring, befolkningstillväxt, handel, transporter, tekniskt kunnande och möjligheter att investera samverkade. Bomull kom bland annat från slavbaserade plantager."
+  },
+  {
+    "id": 38,
+    "topic": 4,
+    "ref": "20",
+    "question": "Vad innebär ”kapitalistiskt” i beskrivningen av företagare och godsägare?",
+    "options": [
+      "Att investera resurser för att sälja med vinst och kunna investera på nytt.",
+      "Att producera enbart för hushållets egen konsumtion.",
+      "Att alltid avstå från att använda ny teknik."
+    ],
+    "explain": "Företagare och godsägare kunde pröva ny teknik och organisera om produktionen för att höja avkastningen."
+  },
+  {
+    "id": 39,
+    "topic": 4,
+    "ref": "21",
+    "question": "Varför anställdes många kvinnor i fabrikerna?",
+    "options": [
+      "Arbetsgivare kunde ofta betala kvinnor lägre lön än män.",
+      "Fabrikslagar förbjöd män att arbeta i textilindustrin.",
+      "Kvinnor ägde enligt lag de flesta fabrikerna."
+    ],
+    "explain": "Kvinnors arbete var viktigt i textilindustrin. Löneskillnader och könsuppdelning påverkade vilka uppgifter och positioner arbetare fick."
+  },
+  {
+    "id": 40,
+    "topic": 4,
+    "ref": "21",
+    "question": "Vad var en viktig skillnad för barn som arbetade i fabriker?",
+    "options": [
+      "Arbetet styrdes av fasta pass, maskintakt och arbetsledning.",
+      "Barnarbete uppstod först med fabrikerna.",
+      "Barn i fabriker arbetade vanligtvis färre timmar än de vuxna och utan risk."
+    ],
+    "explain": "Barn arbetade även i bondesamhället. I fabriken blev arbetet ofta mer monotont och tidsbundet och kunde innebära nya olycksrisker."
+  },
+  {
+    "id": 41,
+    "topic": 4,
+    "ref": "21",
+    "question": "Vilken kombination beskriver arbetarnas villkor under den tidiga industrialiseringen?",
+    "options": [
+      "Långa arbetspass, olycksrisker och trångboddhet kunde förekomma samtidigt som varor blev billigare.",
+      "Kortare arbetstid och högre löner var omedelbart garanterade för alla.",
+      "Varor blev dyrare eftersom fabriker producerade mindre än hushållen."
+    ],
+    "explain": "Effektivare produktion gav fler tillgång till bland annat tyg och bränsle. Hälsa och levnadsstandard förändrades ojämnt och arbetsvillkoren kunde vara hårda."
+  },
+  {
+    "id": 42,
+    "topic": 4,
+    "ref": "22",
+    "question": "Hur hänger industrialiseringen ihop med den förstärkta växthuseffekten?",
+    "options": [
+      "Förbränning av kol och senare olja och gas ökade mängden koldioxid i atmosfären.",
+      "Ångmaskiner producerade ett permanent lager vattenånga som ensamt förklarar uppvärmningen.",
+      "Mekaniseringen gjorde att jordens naturliga växthuseffekt upphörde."
+    ],
+    "explain": "Koldioxid från fossila bränslen bromsar värmeutstrålningen till rymden. Industrins ökande energianvändning bidrog till att förstärka den naturliga växthuseffekten."
+  },
+  {
+    "id": 43,
+    "topic": 0,
+    "ref": "09–16",
+    "question": "Vilket exempel visar både förändring och kontinuitet i Frankrike?",
+    "options": [
+      "Ståndsprivilegierna försvann, medan kvinnor fortsatt saknade nationell rösträtt.",
+      "All makt stannade hos Ludvig XVI under hela perioden.",
+      "Monarkin och kvinnors politiska uteslutning försvann permanent 1789."
+    ],
+    "explain": "Samma samhälle kan förändras på en nivå och uppvisa kontinuitet på en annan. Politiska rättigheter och sociala maktförhållanden behöver undersökas var för sig."
+  },
+  {
+    "id": 44,
+    "topic": 0,
+    "ref": "17–21",
+    "question": "Vad är ett exempel på kontinuitet genom industrialiseringen?",
+    "options": [
+      "Barn arbetade både före och under industrialiseringen, även om formerna ändrades.",
+      "Masstillverkning dominerade både före och efter industrialiseringen.",
+      "Ångmaskiner var huvudkraftkälla för jordbruket redan före industrialiseringen."
+    ],
+    "explain": "Barns arbete fanns även i bondesamhället. Fabriken ändrade bland annat arbetstid, kontroll och arbetsmiljö."
+  },
+  {
+    "id": 45,
+    "topic": 0,
+    "ref": "09–21",
+    "question": "Vilken jämförelse håller bäst över tid?",
+    "options": [
+      "Ojämlikhet bestod, medan dess ekonomiska och politiska former kunde förändras.",
+      "Alla europeiska samhällen fick samma rösträtt under industrialiseringen.",
+      "Jordägande upphörde att ge makt i hela Europa."
+    ],
+    "explain": "En varaktig ojämlikhet betyder inte att den ser likadan ut. Ståndsprivilegier, egendom och position på arbetsmarknaden kunde ge makt på olika sätt."
+  }
+];
+const prompts = [
+  {
+    "id": 1,
+    "teacher": true,
+    "topic": 0,
+    "ref": "09–21",
+    "question": "Vad menas med kontinuitet och förändring i historia?",
+    "answer": "Kontinuitet är något som består över tid. Förändring är något som blir annorlunda. En bra jämförelse anger vilka platser, perioder och grupper som undersöks."
+  },
+  {
+    "id": 2,
+    "teacher": true,
+    "topic": 0,
+    "ref": "11–16",
+    "question": "Ge exempel på förändringar under och till följd av franska revolutionen.",
+    "answer": "Ståndsprivilegier avskaffades, rättigheter formulerades och kungen fick först begränsad makt. Sedan ersattes monarkin av en republik. På längre sikt spreds idéer om rättigheter och medborgarskap."
+  },
+  {
+    "id": 3,
+    "teacher": true,
+    "topic": 0,
+    "ref": "09–16",
+    "question": "Ge exempel på kontinuitet före och efter franska revolutionen.",
+    "answer": "Kvinnor saknade fortfarande nationell rösträtt. Jordägande fortsatte ge ekonomiskt inflytande även när ägarförhållanden ändrades. Monarkin återkom efter Napoleon, vilket är ett exempel på återgång efter ett avbrott."
+  },
+  {
+    "id": 4,
+    "teacher": true,
+    "topic": 0,
+    "ref": "17–22",
+    "question": "Ge exempel på förändringar under och till följd av industriella revolutionen.",
+    "answer": "Maskiner och fabriker ändrade hur varor producerades. Städer växte när fler tog lönearbete där. Stenkol, ångkraft och järnvägar förändrade energiförsörjning och transport."
+  },
+  {
+    "id": 5,
+    "teacher": true,
+    "topic": 0,
+    "ref": "09–21",
+    "question": "Ge exempel på kontinuitet mellan tiden före franska revolutionen och tiden efter den industriella revolutionens genombrott.",
+    "answer": "Avgränsa till exempel jämförelsen till Västeuropa. Barn bidrog till familjens försörjning före 1789 och gjorde det även i många industrisamhällen. Ekonomisk ojämlikhet bestod, medan arbetsformerna och grunderna för inflytande förändrades. Frågan jämför två perioder kring olika revolutioner."
+  },
+  {
+    "id": 6,
+    "teacher": true,
+    "topic": 2,
+    "ref": "06",
+    "question": "Hur lade 1600-talets vetenskapliga upptäckter grunden för upplysningen?",
+    "answer": "Galileis observationer utmanade den etablerade världsbilden. Newton beskrev hur naturlagar kan förklara rörelser på jorden och i himlen. Framgångarna gav tilltro till observation, prövning och förnuft även i samhällsfrågor."
+  },
+  {
+    "id": 7,
+    "teacher": true,
+    "topic": 2,
+    "ref": "06–07",
+    "question": "Vilka var upplysningsfilosofernas viktigaste tankar? Använd förnuft, oskrivet blad, yttrandefrihet och samhällskontrakt.",
+    "answer": "Förnuftet gjorde det möjligt att ifrågasätta auktoriteter. Det oskrivna bladet betonar erfarenhetens och utbildningens roll. Yttrandefrihet möjliggör kritik och debatt. Samhällskontraktet legitimerar makt genom en överenskommelse och ger de styrande skyldigheter mot folket."
+  },
+  {
+    "id": 8,
+    "teacher": true,
+    "topic": 2,
+    "ref": "07",
+    "question": "Jämför Rousseau, Voltaire, Montesquieu och Mary Wollstonecraft.",
+    "answer": "Rousseau betonade folklig suveränitet och allmänviljan. Voltaire försvarade tolerans och yttrandefrihet och kunde stödja upplysta envåldshärskare. Montesquieu ville fördela makten mellan institutioner. Wollstonecraft krävde utbildning och rättigheter även för kvinnor."
+  },
+  {
+    "id": 9,
+    "teacher": true,
+    "topic": 2,
+    "ref": "08",
+    "question": "Varför fick upplysningen större genomslag i England och Nederländerna än i Frankrike?",
+    "answer": "Den relativa friheten att publicera och debattera gav idéerna större spridning bland olika grupper. En utvecklad handel och ekonomi bidrog till en bred offentlighet. I Frankrike verkade inflytelserika tänkare samtidigt som kyrkligt och statligt motstånd och censur gjorde spridningen svårare."
+  },
+  {
+    "id": 10,
+    "teacher": true,
+    "topic": 3,
+    "ref": "09",
+    "question": "Vilka var Frankrikes tre stånd och vad skilde dem åt?",
+    "answer": "Prästerskapet och adeln hade privilegier, bland annat betydande skatteförmåner. Till tredje ståndet hörde resten av befolkningen, bland annat borgare, hantverkare och den stora gruppen bönder."
+  },
+  {
+    "id": 11,
+    "teacher": true,
+    "topic": 3,
+    "ref": "09–10",
+    "question": "Förklara den franska krisen med missväxt, industrialisering och krig.",
+    "answer": "Missväxt gav dyrt bröd och hunger. Konkurrens från den framväxande brittiska industrin pressade franska hantverkare. Kostsamma krig gjorde statens skulder stora. Förslag att skattebelägga privilegierade grupper mötte motstånd."
+  },
+  {
+    "id": 12,
+    "teacher": true,
+    "topic": 3,
+    "ref": "11",
+    "question": "Förklara vägen från generalständerna till stormningen av Bastiljen.",
+    "answer": "Generalständerna möttes i maj 1789. Tredje ståndet krävde röstning per ledamot och utropade sig i juni till nationalförsamling. I eden i bollhuset lovade delegaterna att hålla ihop tills landet fått en författning. Bastiljen stormades den 14 juli när oron i Paris växte och parisare sökte vapen och ammunition."
+  },
+  {
+    "id": 13,
+    "teacher": true,
+    "topic": 3,
+    "ref": "11–12",
+    "question": "Vilka konsekvenser fick revolutionen före skräckväldet?",
+    "answer": "Ståndsprivilegier avskaffades, rättighetsförklaringen antogs och kyrkans egendom togs över av staten. En konstitutionell monarki infördes 1791, ersattes 1792 av republik och kungen avrättades 1793. Rättigheterna och det politiska inflytandet var begränsade för bland annat kvinnor."
+  },
+  {
+    "id": 14,
+    "teacher": true,
+    "topic": 3,
+    "ref": "13–14",
+    "question": "Vad innebar skräckväldet? Vilka styrde och vad förändrades?",
+    "answer": "Jakobinerna dominerade och Robespierre var en ledande person i välfärdsutskottet. Krig och uppror användes för att motivera undantagsåtgärder. Misstänkta fiender och politiska rivaler avrättades. Massutskrivning stärkte armén och staten reglerade bland annat priser."
+  },
+  {
+    "id": 15,
+    "teacher": true,
+    "topic": 3,
+    "ref": "14–15",
+    "question": "Varför var Napoleon populär trots enmannastyret?",
+    "answer": "Efter många år av konflikter lovade hans styre stabilitet. Militära segrar gav prestige och vissa reformer bevarade revolutionära förändringar som likhet inför lagen. Samtidigt använde han censur och repression för att begränsa kritik."
+  },
+  {
+    "id": 16,
+    "teacher": true,
+    "topic": 3,
+    "ref": "15–16",
+    "question": "Vilka följder fick revolutionen och Napoleonkrigen? Använd Wienkongressen, monarki, medborgarskap, nationalism, Haiti och Syd- och Centralamerika.",
+    "answer": "Wienkongressen ordnade om Europa och den franska monarkin återupprättades. Idén om folket som medborgare fick fäste. Fransk expansion spred reformer och stärkte nationalistiskt motstånd. I Haiti ledde ett uppror mot slaveri och franskt kolonialstyre till självständighet. I Syd- och Centralamerika underlättade Napoleons angrepp på Spanien självständighetsrörelser."
+  },
+  {
+    "id": 17,
+    "teacher": true,
+    "topic": 4,
+    "ref": "18",
+    "question": "Varför började man tillverka bomullstyg i England?",
+    "answer": "Indiska bomullstyger var populära, bekväma och billiga. Importen begränsades för att skydda inhemsk produktion. Efterfrågan gav engelska producenter anledning att börja bearbeta bomull själva."
+  },
+  {
+    "id": 18,
+    "teacher": true,
+    "topic": 4,
+    "ref": "18",
+    "question": "Vad var förlagssystemet och varför växte fabriker fram?",
+    "answer": "En köpman lämnade råvara till hemarbetare och hämtade den bearbetade varan. Större maskiner, gemensamma kraftkällor och möjligheten att samordna arbetet gjorde fabriker mer lönsamma."
+  },
+  {
+    "id": 19,
+    "teacher": true,
+    "topic": 4,
+    "ref": "18",
+    "question": "Vad innebär mekanisering? Ge ett exempel.",
+    "answer": "Maskiner tar över arbetsmoment som tidigare utförts för hand. Spinning Jenny lät en arbetare spinna flera trådar samtidigt, även när själva maskinen drevs för hand."
+  },
+  {
+    "id": 20,
+    "teacher": true,
+    "topic": 4,
+    "ref": "19",
+    "question": "Vilket behov låg bakom uppfinningen av ångmaskinen?",
+    "answer": "Djupare gruvor drabbades av vatten som behövde pumpas bort. Tidiga ångmaskiner drev pumpar. Senare förbättringar gjorde ångkraften användbar i fabriker och transporter."
+  },
+  {
+    "id": 21,
+    "teacher": true,
+    "topic": 4,
+    "ref": "18–20",
+    "question": "Varför industrialiserades Storbritannien tidigt? Förklara råvaror, kapital, arbetskraft och marknader.",
+    "answer": "Inhemskt kol och järn samt importerad bomull gav råvaror. Vinster från handel och jordbruk kunde investeras. Jordbrukets omvandling och befolkningstillväxt gav arbetskraft. Inhemsk efterfrågan och internationell handel gav marknader. Vägar, kanaler och tekniskt kunnande underlättade spridningen."
+  },
+  {
+    "id": 22,
+    "teacher": true,
+    "topic": 4,
+    "ref": "21",
+    "question": "Ge tre negativa följder för vanliga arbetare.",
+    "answer": "Långa, hårt reglerade arbetsdagar, farliga eller ohälsosamma arbetsmiljöer och trångboddhet i växande städer. Förklara gärna sambandet mellan fabriksarbete eller snabb urbanisering och varje exempel."
+  },
+  {
+    "id": 23,
+    "teacher": true,
+    "topic": 4,
+    "ref": "21",
+    "question": "På vilka sätt förbättrades livet genom industrialiseringen?",
+    "answer": "Högre produktion gjorde bland annat tyg, kol och hushållsvaror billigare och mer tillgängliga. Transporter blev snabbare och nya arbetsmöjligheter växte fram. Förbättringarna fördelades ojämnt och utvecklades över tid."
+  },
+  {
+    "id": 24,
+    "teacher": true,
+    "topic": 4,
+    "ref": "22",
+    "question": "Hur hänger industriella revolutionen samman med växthuseffekten?",
+    "answer": "Industrialiseringen ökade användningen av fossila bränslen, först främst kol och senare även olja och gas. Förbränningen tillförde koldioxid som förstärker atmosfärens naturliga växthuseffekt."
+  },
+  {
+    "id": 25,
+    "teacher": false,
+    "topic": 1,
+    "ref": "02–03",
+    "question": "Beskriv triangelhandelns tre led och jämför kolonialmakternas områden i Amerika.",
+    "answer": "Europeiska varor fördes till Västafrika. Förslavade människor fördes till Amerika. Kolonialvaror gick till Europa. Portugal behärskade Brasilien och Spanien stora delar av övriga Syd- och Centralamerika. Storbritannien och Frankrike hade områden i Nordamerika, och flera makter hade kolonier i Karibien. På många håll kontrollerade ursprungsbefolkningar fortfarande inlandet."
+  },
+  {
+    "id": 26,
+    "teacher": false,
+    "topic": 1,
+    "ref": "03–04",
+    "question": "Förklara sambandet mellan plantager, slavhandel och politiska förändringar i Afrika.",
+    "answer": "Plantager var exportinriktade storodlingar. Europeiska ägare byggde upp produktionen genom tvångsarbete. Handeln stärkte vissa kustnära makthavare med vapen och resurser, vilket kunde driva nya räder och konflikter. Sjukdomar och lokala maktförhållanden bidrog till att européer främst handlade från kusten."
+  },
+  {
+    "id": 27,
+    "teacher": false,
+    "topic": 1,
+    "ref": "05",
+    "question": "Hur påverkade koloniseringen av Amerika handeln med Kina?",
+    "answer": "Amerikanskt silver användes som betalning för asiatiska varor, exempelvis te, porslin och bomullstyger. ”Gamla världen” syftar på Europa, Afrika och Asien, och ”nya världen” på Amerika ur ett europeiskt perspektiv."
+  },
+  {
+    "id": 28,
+    "teacher": false,
+    "topic": 2,
+    "ref": "06–07",
+    "question": "Förklara Encyklopedin, upplysningens kärnbudskap och upplyst despoti.",
+    "answer": "Encyklopedin samlade och spred vetenskaplig och praktisk kunskap. Förnuft och prövning skulle möjliggöra framsteg och nytta, medan tolerans gav utrymme för olika åsikter. Upplyst despoti innebär att en enväldig härskare genomför reformer inspirerade av upplysningen."
+  },
+  {
+    "id": 29,
+    "teacher": false,
+    "topic": 3,
+    "ref": "11–12",
+    "question": "Vad är skillnaden mellan undersåte och medborgare? Hur demokratiskt blev Frankrike 1789–1791?",
+    "answer": "En undersåte lyder under härskaren. En medborgare har lagliga rättigheter och kan i princip delta i samhällets politiska liv. Rättighetsförklaringen och den konstitutionella monarkin tog steg mot politiskt deltagande, men rösträtten var begränsad av kön och ekonomiska villkor."
+  },
+  {
+    "id": 30,
+    "teacher": false,
+    "topic": 3,
+    "ref": "13–14",
+    "question": "Förklara hur revolutionen radikaliserades 1792–1793 och hur skräckväldet upphörde.",
+    "answer": "Krig och inre oro bidrog till att kungen arresterades, monarkin avskaffades och Ludvig XVI avrättades. Jakobinerna fick stort inflytande, med massutskrivning och förföljelse av misstänkta fiender. Efter militära framgångar och växande politiskt motstånd störtades och avrättades Robespierre sommaren 1794."
+  },
+  {
+    "id": 31,
+    "teacher": false,
+    "topic": 4,
+    "ref": "19–21",
+    "question": "Knyt ihop järn, mekaniska vävstolar och fabriksarbete.",
+    "answer": "Brist på träkol hämmade järnframställningen. Koks från stenkol underlättade större produktion av järn för maskiner och järnvägar. Fabriker med mekaniska vävstolar anställde många kvinnor och barn. De fick ofta lägre lön än vuxna män och arbetet styrdes hårdare av klockan, maskinerna och arbetsledningen."
+  }
+];
+const sources = [
+  "inledning",
+  "Globala handelsströmmar",
+  "Amerika_ urinvånare, nybyggare och slavar",
+  "Afrika under slavhandeln",
+  "Asien – den gamla världens gamla centrum",
+  "Förnuft, framsteg, nytta och tolerans",
+  "Hur ska landet styras",
+  "Upplysningens genombrott",
+  "En bakgrund",
+  "Ett samhälle i kris",
+  "Revolutionen bryter ut",
+  "Revolutionen fördjupas",
+  "Krig, republik och skräckvälde",
+  "Revolutionen slut",
+  "Napoleons uppgång och fall",
+  "Franska revolutionens historiska betydelse",
+  "Snabba samhällsförändringar",
+  "Textilindustrins genombrott",
+  "Ångkraft och järnvägar",
+  "Industrialiseringens förutsättningar",
+  "De sociala förhållandena",
+  "Den industriella revolutionens historiska betydelse"
+];
+const topics = ["Kontinuitet och förändring","Handel och kolonier","Upplysningen","Franska revolutionen","Industriella revolutionen"];
+const topicOrder = [1,2,3,4,0];
+const app = document.querySelector("#app");
+const hero = document.querySelector("#hero");
+const homeButton = document.querySelector("#home-button");
+const storageKey = "revolutionernas-tidevarv-v1";
+let saved = {answered:{}, drafts:{}};
+let localAvailable = true;
+try {
+  const prior = JSON.parse(localStorage.getItem(storageKey));
+  if (prior?.answered && prior?.drafts) saved = prior;
+} catch { localAvailable = false; }
+let topic = "all";
+let quiz = null;
+
+function save() {
+  try { localStorage.setItem(storageKey, JSON.stringify(saved)); }
+  catch { localAvailable = false; }
+}
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+  })[char]);
+}
+function shuffler(items) {
+  const result = items.slice();
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+}
+function forTopic(items) {
+  return items.filter(item => topic === "all" || item.topic === topic);
+}
+function topicName() { return topic === "all" ? "Alla ämnen" : topics[topic]; }
+function sourceLine(ref) {
+  return '<p class="source">Underlag · PDF ' + escapeHtml(ref) + '</p>';
+}
+function activate(view, focus = true) {
+  hero.hidden = view !== "home";
+  homeButton.hidden = view === "home";
+  if (focus) {
+    const heading = app.querySelector("h2");
+    heading.tabIndex = -1;
+    heading.focus({preventScroll:true});
+    window.scrollTo(0, 0);
+  }
+}
+function home(focus = true) {
+  const group = forTopic(bank);
+  const known = group.filter(q => saved.answered[q.id] === true).length;
+  const missed = group.filter(q => saved.answered[q.id] === false).length;
+  const buttons = ["all",...topicOrder].map(key => {
+    const count = key === "all" ? bank.length : bank.filter(q => q.topic === key).length;
+    return '<button class="topic" type="button" data-topic="' + key + '" aria-pressed="' + (key === topic) + '"><span>' +
+      (key === "all" ? "Alla ämnen" : topics[key]) + '<small>' + count + ' quizfrågor</small></span><span class="arrow" aria-hidden="true">›</span></button>';
+  }).join("");
+  app.innerHTML = `
+    <div class="dashboard">
+      <section class="panel"><h2>Välj ämne</h2><div class="topic-list">${buttons}</div></section>
+      <div>
+        <section class="panel">
+          <p class="eyebrow">${topicName()}</p><h2>Öva</h2>
+          <div class="actions">
+            <button type="button" class="primary" data-action="quick">Starta quiz</button>
+            <button type="button" class="quiet" data-action="all">Alla ${group.length} frågor</button>
+            <button type="button" class="quiet" data-action="reason">Instuderingsfrågor</button>
+            <button type="button" class="quiet" data-action="missed" ${missed ? "" : "disabled"}>Repetera fel (${missed})</button>
+          </div>
+          <p class="progress-copy">Ett vanligt quiz innehåller upp till 10 frågor.</p>
+        </section>
+        <section class="panel"><h2>Dina framsteg</h2><p class="score">${known} av ${group.length}</p>
+          <progress class="progress" max="${group.length}" value="${known}" aria-label="Rätt på senaste försök"></progress>
+          <p class="progress-copy">Rätt vid senaste försöket. ${localAvailable ? "Framsteg sparas i den här webbläsaren." : "Framsteg sparas under den här sessionen."}</p>
+        </section>
+      </div>
+    </div>
+    <details class="sources"><summary>Underlag och PDF-nummer</summary>
+      <p>Frågorna följer lärarens instuderingsunderlag och de numrerade avsnitten i <cite>Perspektiv på historien 1b</cite> (Gleerups).</p>
+      <ol>${sources.map(source => "<li>" + escapeHtml(source) + "</li>").join("")}</ol>
+    </details>`;
+  activate("home",focus);
+}
+function start(mode, items) {
+  let questions = shuffler(items ?? forTopic(bank));
+  if (mode === "quick") questions = questions.slice(0,10);
+  if (!questions.length) return;
+  quiz = {
+    rows:questions.map(q => ({q, options:shuffler([0,1,2]), selected:null, checked:false})),
+    index:0
+  };
+  showQuestion();
+}
+function showQuestion(focus = true) {
+  const row = quiz.rows[quiz.index];
+  const number = quiz.index + 1;
+  const total = quiz.rows.length;
+  const q = row.q;
+  const correct = row.selected === 0;
+  app.innerHTML = `
+    <section class="quiz">
+      <p class="question-meta"><strong>Fråga ${number} av ${total}</strong> · ${topics[q.topic]}</p>
+      <progress class="progress" value="${quiz.index + Number(row.checked)}" max="${total}" aria-label="Besvarade frågor"></progress>
+      <article class="card">
+        <h2>${escapeHtml(q.question)}</h2>
+        <div class="options" role="group" aria-label="Svarsalternativ">
+          ${row.options.map((index,pos) => {
+            const state = row.checked ? (index === 0 ? "good" : index === row.selected ? "bad" : "") : "";
+            const marker = row.checked && index === 0 ? " ✓" : row.checked && index === row.selected ? " ✕" : "";
+            return '<button type="button" class="option ' + state + '" data-option="' + index +
+              '" aria-pressed="' + (row.selected === index) + '"' + (row.checked ? " disabled" : "") + '><span class="letter" aria-hidden="true">' +
+              "ABC"[pos] + '</span><span>' + escapeHtml(q.options[index]) + marker + '</span></button>';
+          }).join("")}
+        </div>
+        ${row.checked ? '<div class="feedback ' + (correct ? "" : "incorrect") + '" id="feedback" tabindex="-1"><h3>' +
+          (correct ? "Rätt svar" : "Rätt svar · " + escapeHtml(q.options[0])) +
+          '</h3><p>' + escapeHtml(q.explain) + '</p>' + sourceLine(q.ref) + '</div>' : ""}
+        <div class="actions">
+          ${row.checked ? '<button type="button" class="primary" data-action="next">' + (number === total ? "Visa resultat" : "Nästa fråga") + '</button>' :
+            '<button type="button" class="primary" data-action="check" ' + (row.selected === null ? "disabled" : "") + '>Rätta svaret</button>'}
+        </div>
+      </article>
+    </section>`;
+  activate("quiz",focus);
+}
+function result() {
+  const errors = quiz.rows.filter(row => row.selected !== 0);
+  app.innerHTML = `
+    <section class="quiz panel"><p class="eyebrow">Quizresultat</p>
+      <h2>${quiz.rows.length - errors.length} av ${quiz.rows.length} rätt</h2>
+      ${errors.length ? '<h3>Frågor att repetera</h3><ul class="result-list">' + errors.map(({q}) =>
+        '<li><details><summary>' + escapeHtml(q.question) + '</summary><p>' + escapeHtml(q.explain) + '</p>' + sourceLine(q.ref) + '</details></li>').join("") + '</ul>' :
+        '<p>Du svarade rätt på alla frågor i den här omgången.</p>'}
+      <div class="actions">${errors.length ? '<button type="button" class="primary" data-action="retry">Gör om missade frågor</button>' : ""}
+      <button type="button" class="quiet" data-action="home">Till ämnena</button></div>
+    </section>`;
+  activate("result");
+}
+function reason() {
+  const items = forTopic(prompts);
+  app.innerHTML = `
+    <section class="quiz">
+      <h2>Instuderingsfrågor</h2><p class="section-intro">${topicName()} · ${items.length} frågor. Formulera ditt svar och jämför sedan med exempelsvaret.</p>
+      ${items.map(q => `<article class="card reason">
+        <p class="eyebrow">${q.teacher ? "Lärarens fråga " + q.id : topics[q.topic]}</p>
+        <h3>${escapeHtml(q.question)}</h3>
+        <label for="draft-${q.id}">Ditt svar</label>
+        <textarea id="draft-${q.id}" data-draft="${q.id}" rows="4">${escapeHtml(saved.drafts[q.id] ?? "")}</textarea>
+        <details><summary>Visa exempelsvar</summary><p>${escapeHtml(q.answer)}</p>${sourceLine(q.ref)}</details>
+      </article>`).join("")}
+    </section>`;
+  activate("reason");
+}
+homeButton.addEventListener("click", () => home());
+app.addEventListener("input", event => {
+  const id = event.target.dataset.draft;
+  if (id) {
+    saved.drafts[id] = event.target.value;
+    save();
+  }
+});
+app.addEventListener("click", event => {
+  const button = event.target.closest("button");
+  if (!button) return;
+  if (button.dataset.topic !== undefined) {
+    const chosen = button.dataset.topic;
+    topic = chosen === "all" ? chosen : Number(chosen);
+    home(false);
+    app.querySelector('[data-topic="' + chosen + '"]').focus({preventScroll:true});
+    return;
+  }
+  if (button.dataset.option !== undefined) {
+    const selected = Number(button.dataset.option);
+    quiz.rows[quiz.index].selected = selected;
+    app.querySelectorAll("[data-option]").forEach(option => {
+      option.setAttribute("aria-pressed", String(Number(option.dataset.option) === selected));
+    });
+    app.querySelector('[data-action="check"]').disabled = false;
+    return;
+  }
+  switch (button.dataset.action) {
+    case "home": home(); break;
+    case "quick": start("quick"); break;
+    case "all": start("all"); break;
+    case "reason": reason(); break;
+    case "missed": start("all", forTopic(bank).filter(q => saved.answered[q.id] === false)); break;
+    case "retry": start("all", quiz.rows.filter(row => row.selected !== 0).map(row => row.q)); break;
+    case "check": {
+      const row = quiz.rows[quiz.index];
+      if (row.checked || row.selected === null) break;
+      row.checked = true;
+      saved.answered[row.q.id] = row.selected === 0;
+      save();
+      showQuestion(false);
+      document.querySelector("#feedback").focus();
+      break;
+    }
+    case "next":
+      if (quiz.index + 1 === quiz.rows.length) result();
+      else { quiz.index++; showQuestion(); }
+      break;
+  }
+});
+home(false);
+</script>
+</body>
+</html>
