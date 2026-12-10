@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Demokrati och diktatur – plugga inför provet</title>
+<meta name="claude:search" content="En mobilanpassad studiesida inför ett prov om demokrati och diktatur. Man läser korta sammanfattningar, övar på instuderingsfrågor med modellsvar, vänder begreppskort och gör ett flervalsquiz. Utseendet påminner om svenska valsedlar i gult, blått och vitt.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: lugn, tydlig, peppande – en studiekamrat, inte en lärobok
+   IDEA: valsedlar – varje kort är en sedel i riksdagsgult, regionblått eller kommunvitt
+   PICTURE: valsedelsbunten överst; sedan arbetsytan (frågor, kort, quiz)
+   COLOUR and TYPE: gult #f2cd3c, blått #2f6fb5, vitt/papper; Archivo rubriker, Inter brödtext
+   LAYOUT: mobil först, en kolumn, fast flikrad i botten, max 720px */
+:root{color-scheme:light dark;--bg:light-dark(#f6f5f1,#121417);--card:light-dark(#ffffff,#1d2025);--ink:light-dark(#16181c,#eef0f3);--mut:light-dark(#5b606a,#a3a9b3);--line:light-dark(#e2e0d8,#2c3038);--y:#f2cd3c;--yd:light-dark(#8a6d00,#f2cd3c);--b:light-dark(#2f6fb5,#6fa5e6);--ok:light-dark(#1f7a4d,#5fcf93);--no:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.1;text-wrap:balance;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:720px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--y);color:#16181c;padding:calc(18px + env(safe-area-inset-top)) 0 22px}
+.top .meta{font-size:14px;font-weight:600;opacity:.75}
+.top h1{font-size:clamp(30px,8vw,44px);font-weight:800;margin:6px 0 10px}
+.cd{display:inline-flex;gap:8px;align-items:center;background:#16181c;color:var(--y);border-radius:99px;padding:6px 14px;font-weight:600;font-size:14px}
+.prog{margin-top:14px;font-size:14px;font-weight:500}
+.bar{height:8px;border-radius:9px;background:rgba(0,0,0,.15);margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#16181c;transition:width .4s}
+</style>
+<header class="top"><div class="wrap">
+  <div class="meta">Algeriet · Samhällskunskap</div>
+  <h1>Demokrati och diktatur</h1>
+  <span class="cd" id="cd">Provet 15 december</span>
+  <div class="prog"><span id="progTxt">0 av 0 frågor kan du</span><div class="bar"><i id="progBar"></i></div></div>
+</div></header>
+
+<style>
+main{padding:18px 0 30px}
+.view{display:none}.view.on{display:block}
+.lead{color:var(--mut);margin:4px 0 16px;font-size:15px}
+h2{font-size:26px;margin-top:6px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none;margin:0 -16px;padding-inline:16px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:9px 14px;font-size:14px;font-weight:600;min-height:40px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.q{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:10px;overflow:hidden;border-top:6px solid var(--c,var(--y))}
+.q summary{list-style:none;padding:14px 16px;font-weight:600;display:flex;gap:10px;align-items:flex-start;min-height:52px}
+.q summary::-webkit-details-marker{display:none}
+.q summary::after{content:"+";margin-left:auto;font-size:22px;line-height:1;color:var(--mut);flex:none}
+.q[open] summary::after{content:"–"}
+.q .tag{font-size:12px;font-weight:600;color:var(--mut);display:block;margin-bottom:2px}
+.q .ans{padding:0 16px 14px;border-top:1px dashed var(--line)}
+.q .ans p,.q .ans ul{margin:12px 0 0}.q .ans ul{padding-left:20px}
+.q .ans li{margin-bottom:4px}
+.dot{flex:none;width:12px;height:12px;border-radius:50%;margin-top:6px;border:2px solid var(--line)}
+.dot.k{background:var(--ok);border-color:var(--ok)}.dot.m{background:var(--y);border-color:var(--yd)}
+.rate{display:flex;gap:8px;margin-top:14px}
+.rate button{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--line);background:transparent;font-weight:600;font-size:14px}
+.rate .on.k{background:var(--ok);color:#fff;border-color:var(--ok)}
+.rate .on.m{background:var(--y);color:#16181c;border-color:var(--y)}
+.tip{font-size:14px;color:var(--mut);background:light-dark(#fbf6df,#262316);border-radius:10px;padding:10px 12px;margin-top:12px}
+</style>
+<main class="wrap">
+
+<section class="view on" id="v-fragor">
+  <h2>Instuderingsfrågor</h2>
+  <p class="lead">Alla elevernas frågor, sorterade efter tema. Svara själv först – tryck sedan för att se ett modellsvar och markera om du kan det.</p>
+  <div class="chips" id="fChips"></div>
+  <div id="qList"></div>
+</section>
+
+<style>
+.read{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+.read h3{font-size:19px;margin-bottom:8px}
+.read p{margin:8px 0}.read ul{margin:8px 0;padding-left:20px}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:12px;background:var(--card);font-size:14px}
+.vs div{padding:10px 12px;border-bottom:1px solid var(--line)}
+.vs div:nth-child(odd){border-right:1px solid var(--line)}
+.vs .h{font-family:Archivo;font-weight:800;font-size:16px}
+.vs .h.d{background:var(--b);color:#fff}.vs .h.t{background:#2a2a2a;color:#fff}
+.tl{list-style:none;margin:0;padding:0 0 0 18px;border-left:3px solid var(--y)}
+.tl li{position:relative;padding:0 0 14px 8px}
+.tl li::before{content:"";position:absolute;left:-27px;top:5px;width:15px;height:15px;border-radius:50%;background:var(--card);border:3px solid var(--yd)}
+.tl b{display:block;font-family:Archivo;font-size:17px;white-space:nowrap}
+</style>
+<section class="view" id="v-las">
+  <h2>Läs på</h2>
+  <p class="lead">Det viktigaste på några minuter.</p>
+  <div class="vs">
+    <div class="h d">Demokrati</div><div class="h t">Diktatur</div>
+    <div>Folket väljer och kan avsätta ledarna i fria val</div><div>Ledaren eller partiet kan inte väljas bort</div>
+    <div>Flera partier och en fri opposition</div><div>Ett parti eller inget – oppositionen förbjuds eller fängslas</div>
+    <div>Yttrande-, press- och mötesfrihet</div><div>Censur, propaganda och övervakning</div>
+    <div>Rättssäkerhet – oberoende domstolar</div><div>Domstolarna lyder makten</div>
+    <div>Makten är delad och begränsad av grundlagar</div><div>Makten är samlad hos en person eller en grupp</div>
+    <div>Mänskliga rättigheter skyddas, även minoriteters</div><div>Rättigheter kan tas bort när makten vill</div>
+  </div>
+  <div class="read"><h3>Folkstyre – två sätt</h3>
+    <p><b>Direkt demokrati:</b> medborgarna röstar själva i varje fråga, som i antikens Aten eller i en folkomröstning.</p>
+    <p><b>Representativ (indirekt) demokrati:</b> vi väljer politiker som fattar besluten åt oss. Så styrs Sverige – val till riksdag, region och kommun vart fjärde år.</p></div>
+  <div class="read"><h3>Liberal demokrati = val + rättigheter</h3>
+    <p>Val räcker inte. En liberal demokrati kräver också fri press, yttrandefrihet, fri opposition, rättssäkerhet, maktdelning och skydd för minoriteter. Utan dem blir valet bara en kuliss – som i Ryssland, där val hålls men verkliga motkandidater stoppas.</p></div>
+  <div class="read"><h3>Hur dör en demokrati?</h3>
+    <p>Sällan med en kupp i dag – oftare steg för steg: en vald ledare tar kontroll över domstolar och medier, ändrar vallagar, stämplar kritiker som fiender och förlänger sin tid vid makten. Historiskt exempel: Hitler fick makten lagligt 1933 och avskaffade sedan demokratin på några månader.</p></div>
+  <div class="read"><h3>Anne Applebaum – <i>Autokrati AB</i></h3>
+    <p>Boken (2024) kallas ibland ”autokraternas axel” (efter den tyska titeln). Budskapet: dagens diktaturer – t.ex. Ryssland, Kina, Iran, Venezuela och Nordkorea – har olika ideologier men samma mål: makt, pengar och straffrihet. De hjälper varandra med pengar, vapen, övervakningsteknik och propaganda, och utnyttjar västs finanssystem. Demokratierna måste därför försvara sig gemensamt, stoppa penningtvätt och leva upp till sina egna värderingar.</p></div>
+  <h3 style="font-size:20px;margin:22px 0 12px">Tidslinje</h3>
+  <ul class="tl" id="tl"></ul>
+</section>
+
+<style>
+.deck{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;padding-bottom:6px;margin:0 -16px;padding-inline:16px;scrollbar-width:none}
+.deck::-webkit-scrollbar{display:none}
+.fc{flex:0 0 100%;scroll-snap-align:center;min-height:300px;border-radius:16px;border:1px solid var(--line);background:var(--card);padding:22px;display:flex;flex-direction:column;justify-content:center;text-align:center;border-top:10px solid var(--c);user-select:none}
+.fc .t{font-family:Archivo;font-weight:800;font-size:clamp(26px,7vw,34px)}
+.fc .d{font-size:17px;display:none}
+.fc.flip .t{font-size:16px;color:var(--mut);margin-bottom:10px}.fc.flip .d{display:block}
+.fc small{color:var(--mut);margin-top:18px;font-size:13px}
+.nav{display:flex;align-items:center;gap:10px;margin-top:12px}
+.nav button{min-height:48px;min-width:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:700;font-size:18px}
+.nav span{flex:1;text-align:center;color:var(--mut);font-size:14px}
+</style>
+<section class="view" id="v-kort">
+  <h2>Begreppskort</h2>
+  <p class="lead">Tryck på kortet för att vända. Svep för nästa.</p>
+  <div class="deck" id="deck"></div>
+  <div class="nav"><button id="prev" aria-label="Föregående">‹</button><span id="pos">1 / 1</span><button id="shuf" aria-label="Blanda" style="font-size:14px;padding:0 14px">Blanda</button><button id="next" aria-label="Nästa">›</button></div>
+</section>
+
+<style>
+.qz{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;border-top:10px solid var(--b)}
+.qz .n{font-size:13px;color:var(--mut);font-weight:600}
+.qz h3{font-size:21px;margin:8px 0 14px}
+.opt{display:block;width:100%;text-align:left;min-height:52px;padding:12px 14px;margin-bottom:8px;border-radius:12px;border:2px solid var(--line);background:transparent;font-size:16px}
+.opt.r{border-color:var(--ok);background:light-dark(#e6f4ec,#173226)}
+.opt.w{border-color:var(--no);background:light-dark(#fbe9e7,#3a1c1a)}
+.ex{font-size:15px;margin-top:6px;color:var(--mut)}
+.big{display:block;width:100%;min-height:52px;border:0;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:700;font-size:16px;margin-top:14px}
+.score{font-family:Archivo;font-weight:800;font-size:56px;line-height:1;margin:10px 0}
+</style>
+<section class="view" id="v-quiz">
+  <h2>Quiz</h2>
+  <p class="lead">Tolv frågor i slumpad ordning. Se hur många du klarar.</p>
+  <div class="qz" id="qz"></div>
+</section>
+</main>
+
+<style>
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom);z-index:5}
+.tabs button{border:0;background:none;min-height:62px;font-size:12px;font-weight:600;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.tabs svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2}
+.tabs button[aria-current=true]{color:var(--ink)}
+.tabs button[aria-current=true] svg{stroke:var(--b)}
+</style>
+<nav class="tabs" aria-label="Avsnitt">
+  <button data-v="fragor" aria-current="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>Frågor</button>
+  <button data-v="las"><svg viewBox="0 0 24 24"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1z"/></svg>Läs</button>
+  <button data-v="kort"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="14" height="13" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v11"/></svg>Kort</button>
+  <button data-v="quiz"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>Quiz</button>
+</nav>
+
+<script>
+{
+const T={
+ grund:{n:'Demokrati & diktatur',c:'var(--y)'},
+ folk:{n:'Direkt & representativ',c:'#9cc1e8'},
+ frihet:{n:'Fri- och rättigheter',c:'var(--b)'},
+ historia:{n:'Historia & rösträtt',c:'#c9c4b5'},
+ hot:{n:'Hot mot demokratin',c:'#2a2a2a'}
+};
+const Q=[
+['grund','Vad är demokrati och vad är diktatur? Förklara skillnaden.',`<p><b>Demokrati</b> betyder folkstyre (grekiska <i>demos</i> = folk, <i>kratos</i> = makt). Medborgarna väljer sina ledare i fria val och kan byta ut dem.</p><p><b>Diktatur</b> betyder att en person, ett parti eller en grupp (t.ex. militären) har makten utan att folket kan välja bort dem.</p><p><b>Skillnaden:</b> i en demokrati är makten delad och begränsad av lagar, och människor har fri- och rättigheter. I en diktatur är makten samlad, kritik förbjuds och lagen gäller inte makthavarna.</p>`],
+['grund','Vad kännetecknar en demokrati? Vad gör ett land demokratiskt?',`<ul><li>Allmän och lika rösträtt i fria, hemliga och regelbundna val</li><li>Flera partier och en fri opposition</li><li>Yttrandefrihet, pressfrihet, mötesfrihet, religionsfrihet</li><li>Rättssäkerhet och oberoende domstolar</li><li>Maktdelning – ingen får all makt</li><li>Mänskliga rättigheter skyddas, även för minoriteter</li></ul>`],
+['grund','Vad kännetecknar en diktatur och vad innebär det att ett land har en diktatur?',`<p>Makten ligger hos en ledare, ett parti eller militären och kan inte väljas bort. Typiskt är:</p><ul><li>Inga fria val, eller val där utgången är bestämd</li><li>Censur, statskontrollerade medier och propaganda</li><li>Oppositionen förbjuds, fängslas eller förföljs</li><li>Hemlig polis och övervakning</li><li>Domstolar som lyder makten</li></ul><p>För vanliga människor innebär det att man kan straffas för att säga vad man tycker.</p>`],
+['grund','Ge exempel på tre kännetecken som visar att ett land är en diktatur – och förklara varför de är odemokratiska.',`<ul><li><b>Censur:</b> folket får inte veta vad som händer och kan inte granska makten. Utan information kan man inte rösta på riktigt.</li><li><b>Förbjuden opposition:</b> om ingen får tävla om makten finns inget verkligt val – folket kan inte byta ledare.</li><li><b>Politiska fångar / ingen rättssäkerhet:</b> människor straffas för sina åsikter utan rättvis rättegång. Det bryter mot de mänskliga rättigheterna och skapar rädsla.</li></ul>`],
+['grund','Hur skiljer sig människors möjligheter att påverka samhället i en demokrati jämfört med en diktatur?',`<p><b>I en demokrati</b> kan man rösta, gå med i ett parti, demonstrera, skriva insändare, skriva på namninsamlingar, gå med i en förening eller fackförening och kontakta politiker – utan att straffas.</p><p><b>I en diktatur</b> är de vägarna stängda eller farliga. Den som protesterar riskerar fängelse. Människor kan bara påverka i hemlighet eller genom att fly.</p>`],
+['folk','Vad är skillnaden mellan direkt och representativ (indirekt) demokrati?',`<p><b>Direkt demokrati:</b> folket röstar själva i varje beslut. Exempel: antikens Aten, folkomröstningar, Schweiz använder det ofta.</p><p><b>Representativ demokrati:</b> folket väljer representanter (politiker) som fattar besluten. Exempel: Sveriges riksdag med 349 ledamöter.</p><div class="tip">Minnesregel: direkt = du röstar om <i>frågan</i>. Indirekt = du röstar på <i>personen/partiet</i> som beslutar.</div>`],
+['folk','Varför kan direktdemokrati vara både bra och dåligt?',`<p><b>Bra:</b> folket bestämmer själva, besluten får starkt stöd, intresset för politik ökar och politikerna kan inte gå emot folkviljan.</p><p><b>Dåligt:</b> svårt och dyrt att rösta om allt i ett stort land; många frågor är komplicerade; man hinner inte sätta sig in i allt; majoriteten kan köra över minoriteter; känslor och desinformation kan styra resultatet (t.ex. debatten om Brexit-omröstningen 2016).</p>`],
+['frihet','Varför är fria val, yttrandefrihet och pressfrihet viktiga i ett demokratiskt samhälle?',`<ul><li><b>Fria val</b> gör att folket kan byta ledare fredligt. Det gör att makthavare måste lyssna.</li><li><b>Yttrandefrihet</b> gör att alla får säga vad de tycker, kritisera makten och diskutera lösningar.</li><li><b>Pressfrihet</b> gör att journalister kan granska makten och avslöja fusk. Medierna kallas ibland ”den tredje statsmakten”.</li></ul><p>Tillsammans gör de att väljarna har kunskap och verkliga val.</p>`],
+['frihet','Vad är yttrandefrihet och varför är det viktigt för demokratin?',`<p>Yttrandefrihet är rätten att uttrycka sina åsikter i tal, skrift och bild utan att straffas av staten. I Sverige skyddas den av grundlagen (yttrandefrihetsgrundlagen och regeringsformen).</p><p>Den är viktig eftersom demokrati bygger på att idéer får prövas mot varandra, att makten kan kritiseras och att väljare kan få veta olika synsätt. Gränser finns ändå, t.ex. förbud mot hets mot folkgrupp och förtal.</p>`],
+['frihet','Varför är det viktigt med fria val?',`<p>Fria val betyder att alla vuxna medborgare får rösta, att valet är hemligt, att flera partier får ställa upp och att rösterna räknas rätt. De är viktiga för att:</p><ul><li>folket kan avsätta en dålig regering utan våld</li><li>makthavare måste ta ansvar och lyssna på väljarna</li><li>makten får legitimitet – den vilar på folkets vilja</li></ul>`],
+['frihet','Varför är oppositionen så viktig för demokratin?',`<p>Oppositionen är de partier som inte sitter i regeringen. Den:</p><ul><li>granskar och kritiserar regeringen</li><li>visar väljarna att det finns alternativ</li><li>kan ta över makten efter nästa val</li></ul><p>Utan opposition blir valet meningslöst – det finns inget att välja mellan. Därför är förföljelse av oppositionen ett av de tydligaste tecknen på diktatur.</p>`],
+['frihet','Vad innebär rättssäkerhet och varför är det viktigt i ett demokratiskt samhälle?',`<p>Rättssäkerhet betyder att alla är lika inför lagen, att lagarna är tydliga, att ingen straffas utan rättegång, att man räknas som oskyldig tills motsatsen bevisats och att domstolarna är oberoende av politikerna.</p><p>Det är viktigt eftersom det skyddar medborgarna mot godtycke från staten – även makthavare måste följa lagen.</p>`],
+['frihet','Varför räcker det inte med fria val för att ett land ska räknas som en liberal demokrati?',`<p>En liberal demokrati kräver mer än val: fri press, yttrandefrihet, rättssäkerhet, maktdelning, skydd för minoriteter och mänskliga rättigheter.</p><p>Utan dessa kan en majoritet eller en vald ledare missbruka makten – tysta medier, fängsla kritiker och ändra reglerna så att nästa val inte blir rättvist. Då blir valen bara en fasad (kallas ibland ”valautokrati” eller illiberal demokrati).</p>`],
+['frihet','Kan ett land ha val utan att vara en riktig demokrati?',`<p><b>Ja.</b> Många diktaturer håller val för att se legitima ut. Exempel: i Ryssland stoppas verkliga motkandidater och medierna styrs av staten; i Nordkorea finns bara en kandidat att rösta på.</p><p>Ett val är bara demokratiskt om det är fritt, hemligt, har riktiga alternativ och om väljarna fått fri information innan.</p>`],
+['historia','Vilket land var först med demokrati, och hur gammal är demokratin?',`<p>Den första kända demokratin fanns i stadsstaten <b>Aten i antikens Grekland</b>, där en reform genomfördes omkring <b>508 f.Kr.</b> Idén är alltså cirka <b>2 500 år</b> gammal.</p><p>Men bara fria män som var medborgare fick rösta – inte kvinnor, slavar eller invandrare. Modern demokrati med rösträtt för alla vuxna är bara ungefär hundra år gammal. I Sverige hölls första valet med allmän och lika rösträtt <b>1921</b>.</p>`],
+['historia','Vilket land var först med att införa lika rösträtt för både kvinnor och män?',`<p><b>Nya Zeeland</b> blev 1893 det första landet där kvinnor fick rösta i nationella val (men de fick inte bli invalda förrän senare).</p><p><b>Finland</b> blev 1906 först i världen med att ge kvinnor och män <i>både</i> rösträtt och rätt att väljas – alltså helt lika politiska rättigheter. Finland var också först i Europa med kvinnlig rösträtt.</p><div class="tip">Tips: skriv båda på provet och förklara skillnaden.</div>`],
+['historia','Vilka grupper hade tidigare rätt att rösta?',`<p>På 1800-talet fick bara <b>män med pengar</b> rösta – de som hade en viss inkomst, ägde mark eller betalade tillräckligt med skatt. Kvinnor, fattiga, tjänstefolk och arbetare stod utanför.</p><p>I kommunalvalen gällde dessutom den <b>40-gradiga skalan</b>: den rikaste kunde få upp till 40 röster.</p>`],
+['historia','Hur har synen på vilka som ska få rösta förändrats i Sverige från 1800-talet till idag?',`<ul><li><b>Före 1866:</b> ståndsriksdag – adel, präster, borgare och bönder.</li><li><b>1866:</b> tvåkammarriksdag, men rösträtt bara för män med inkomst eller förmögenhet (ca 5 % av befolkningen).</li><li><b>1909:</b> allmän rösträtt för män till andra kammaren.</li><li><b>1918–1921:</b> beslut om allmän och lika rösträtt för kvinnor och män; första valet 1921.</li><li><b>1945:</b> fattiga som fick fattigvård och personer i konkurs får rösta.</li><li><b>1970-talet:</b> rösträttsåldern sänks till 18 år.</li><li><b>1989:</b> personer som var omyndigförklarade får rösta.</li></ul><p>Synen har gått från att rösträtt var ett privilegium för rika män till att den är en rättighet för alla vuxna medborgare.</p>`],
+['historia','Nämn en viktig händelse som gjorde Sverige mer demokratiskt.',`<p>Ett starkt svar: <b>1921</b> – första riksdagsvalet där kvinnor och män fick rösta på lika villkor. Fem kvinnor valdes in i riksdagen.</p><p>Andra bra exempel: representationsreformen 1866, allmän manlig rösträtt 1909, eller grundlagen (regeringsformen) 1974 som slår fast att ”all offentlig makt i Sverige utgår från folket”.</p>`],
+['hot','Hur kan ett land gå från demokrati till diktatur? Hur kan en demokrati försämras?',`<p>Oftast steg för steg:</p><ul><li>En vald ledare tar kontroll över domstolarna</li><li>Fria medier köps upp, stängs eller hotas</li><li>Vallagar och valkretsar ändras till ledarens fördel</li><li>Kritiker och minoriteter pekas ut som ”fiender”</li><li>Undantagslagar vid kris, mandatperioder förlängs</li></ul><p>Det kan också ske med en militärkupp. Exempel: Tyskland 1933, då Hitler kom till makten lagligt och snabbt avskaffade demokratin. I dag nämns ofta Ungern och Turkiet som exempel på försvagade demokratier. Även låg tillit, desinformation och lågt valdeltagande försvagar demokratin.</p>`],
+['hot','Varför är demokrati viktigt för att förhindra korruption och svält?',`<p><b>Korruption:</b> i en demokrati kan fri press avslöja mutor och fusk, oberoende domstolar döma även makthavare, och väljarna rösta bort korrupta politiker. I en diktatur finns ingen som granskar.</p><p><b>Svält:</b> nobelpristagaren i ekonomi <b>Amartya Sen</b> visade att det aldrig har varit en stor svältkatastrof i en fungerande demokrati med fri press. Ledare som måste vinna val och granskas av medier tvingas agera. Exempel på svält i diktaturer: Sovjetunionen (Ukraina 1932–33), Kina (1959–61), Nordkorea (1990-talet).</p>`],
+['hot','Vad är Anne Applebaums viktigaste budskap i ”autokraternas axel” (Autokrati AB)?',`<p>Dagens diktaturer – t.ex. Ryssland, Kina, Iran, Venezuela och Nordkorea – delar ingen ideologi. Det som förenar dem är viljan att behålla <b>makt, rikedom och straffrihet</b>.</p><p>De samarbetar som ett slags företag (”AB”): de hjälper varandra med pengar, vapen, övervakningsteknik och propaganda och kan därför klara sanktioner. De använder också västvärldens banker och skatteparadis.</p><p>Budskapet: demokratierna får inte vara naiva. De måste samarbeta, stoppa korruption och penningtvätt, möta desinformation – och själva leva upp till demokratiska värderingar.</p>`],
+['hot','Vad är demokratisk kultur?',`<p>Demokratisk kultur handlar om hur människor tänker och beter sig – inte bara om lagar och val. Det betyder att man:</p><ul><li>respekterar andras åsikter även när man tycker olika</li><li>accepterar valresultat, även när ens sida förlorar</li><li>löser konflikter genom samtal, inte våld eller hot</li><li>engagerar sig: röstar, diskuterar, är med i föreningar</li><li>har tillit till varandra och till institutionerna</li></ul><p>Utan en demokratisk kultur kan demokratin vittra sönder även om lagarna finns kvar.</p>`]
+];
+const TL=[['ca 508 f.Kr.','Demokrati införs i Aten – men bara för fria män'],['1215','Magna Carta i England begränsar kungens makt'],['1789','Franska revolutionen – idéer om frihet och jämlikhet'],['1866','Ståndsriksdagen ersätts av tvåkammarriksdag i Sverige'],['1893','Nya Zeeland: kvinnor får rösta'],['1906','Finland: lika rösträtt och valbarhet för kvinnor och män'],['1909','Sverige: allmän rösträtt för män'],['1921','Sverige: första valet med allmän och lika rösträtt'],['1933','Hitler tar makten – Tysklands demokrati avskaffas'],['1948','FN:s allmänna förklaring om de mänskliga rättigheterna'],['1974','Ny regeringsform; rösträttsåldern 18 år'],['2024','Anne Applebaum ger ut Autokrati AB']];
+const FC=[['Demokrati','Folkstyre. Folket väljer och kan avsätta sina ledare i fria val.','grund'],['Diktatur','En person, ett parti eller en grupp styr utan att kunna väljas bort.','grund'],['Autokrati','Självstyre av en härskare eller liten grupp – ett annat ord för diktatur.','grund'],['Direkt demokrati','Medborgarna röstar själva i sakfrågor, t.ex. i en folkomröstning.','folk'],['Representativ demokrati','Folket väljer politiker som fattar besluten. Kallas även indirekt demokrati.','folk'],['Folkomröstning','Alla röstberättigade får säga ja eller nej i en enskild fråga.','folk'],['Liberal demokrati','Fria val plus fri press, rättssäkerhet, maktdelning och skydd för minoriteter.','frihet'],['Opposition','Partierna som inte sitter i regeringen. De granskar och erbjuder alternativ.','frihet'],['Yttrandefrihet','Rätten att uttrycka åsikter i tal, skrift och bild utan att straffas.','frihet'],['Pressfrihet','Rätten för medier att publicera och granska makten utan censur.','frihet'],['Rättssäkerhet','Alla är lika inför lagen och ingen straffas utan rättvis rättegång.','frihet'],['Maktdelning','Den lagstiftande, verkställande och dömande makten hålls isär.','frihet'],['Censur','Staten granskar och stoppar information innan den sprids.','grund'],['Propaganda','Ensidig information som ska få folk att tycka som makthavarna.','grund'],['Allmän och lika rösträtt','Alla vuxna medborgare får rösta, och varje röst väger lika mycket.','historia'],['40-gradiga skalan','Gammalt system i kommunalval där rika kunde få upp till 40 röster.','historia'],['Korruption','Att missbruka sin makt för egen vinning, t.ex. genom mutor.','hot'],['Demokratisk kultur','Att respektera olika åsikter, acceptera valresultat och lösa konflikter med samtal.','hot']];
+const QZ=[
+['Vad betyder ordet demokrati?',['Folkstyre','Självstyre','Lagstyre','Partistyre'],0,'Grekiska demos = folk, kratos = makt.'],
+['Var fanns den första kända demokratin?',['Rom','Aten','Egypten','England'],1,'Aten i antikens Grekland, omkring 508 f.Kr.'],
+['Vilket land var först med lika rösträtt OCH valbarhet för kvinnor och män (1906)?',['Sverige','Nya Zeeland','Finland','Norge'],2,'Nya Zeeland gav kvinnor rösträtt 1893, men Finland var först med båda delarna.'],
+['När hölls Sveriges första val med allmän och lika rösträtt?',['1866','1909','1921','1945'],2,'Beslutet togs 1918–1919, valet hölls 1921.'],
+['Vad är en folkomröstning ett exempel på?',['Representativ demokrati','Direkt demokrati','Diktatur','Maktdelning'],1,'Folket röstar själva i en sakfråga.'],
+['Vilket är ett tydligt tecken på diktatur?',['Flera partier i riksdagen','Oberoende domstolar','Oppositionen fängslas','Hemliga val'],2,'Utan opposition finns inget verkligt val.'],
+['Vad innebär rättssäkerhet?',['Polisen bestämmer straffen','Alla är lika inför lagen','Regeringen dömer i domstol','Bara medborgare får rättegång'],1,'Ingen straffas godtyckligt, och även makthavare måste följa lagen.'],
+['Varför räcker inte val för en liberal demokrati?',['Val är för dyra','Det behövs också fri press, rättssäkerhet och rättigheter','Bara rika får rösta','Valen hålls för sällan'],1,'Utan friheterna kan valen bli en fasad.'],
+['Vem visade att stora svältkatastrofer inte inträffar i fungerande demokratier?',['Anne Applebaum','Amartya Sen','Karl Marx','Montesquieu'],1,'Amartya Sen, nobelpristagare i ekonomi 1998.'],
+['Vad förenar diktaturerna enligt Anne Applebaum?',['En gemensam kommunistisk ideologi','Viljan att behålla makt, pengar och straffrihet','Samma religion','Att de ligger i Asien'],1,'Hon kallar nätverket Autokrati AB.'],
+['Vad var den 40-gradiga skalan?',['En skala för pressfrihet','Ett kommunalt röstsystem där rika fick fler röster','Ett mått på korruption','Riksdagens rösträknare'],1,'Den rikaste kunde få upp till 40 röster.'],
+['Hur försvagas demokratier oftast i dag?',['Genom en plötslig invasion','Steg för steg av valda ledare som tar kontroll över domstolar och medier','Genom att valdeltagandet blir 100 %','Genom att fler partier bildas'],1,'Forskare kallar det demokratisk tillbakagång.'],
+['Hur många ledamöter har Sveriges riksdag?',['249','349','449','101'],1,'349 ledamöter väljs vart fjärde år.'],
+['Vad är demokratisk kultur?',['Konst om demokrati','Att respektera andras åsikter och acceptera valresultat','En lag i grundlagen','Statlig kulturpolitik'],1,'Demokrati handlar också om hur vi beter oss mot varandra.']
+];
+const $=s=>document.querySelector(s);
+let st={};try{st=JSON.parse(localStorage.getItem('dd-st')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('dd-st',JSON.stringify(st))}catch(e){}};
+let filt='alla';
+function prog(){const k=Q.filter((_,i)=>st[i]==='k').length;$('#progTxt').textContent=`${k} av ${Q.length} frågor kan du`;$('#progBar').style.width=(100*k/Q.length)+'%'}
+function chips(){const opts=[['alla','Alla'],...Object.entries(T).map(([k,v])=>[k,v.n]),['m','Öva mer']];$('#fChips').innerHTML=opts.map(([k,n])=>`<button class="chip" data-f="${k}" aria-pressed="${filt===k}">${n}</button>`).join('')}
+function list(){
+  const rows=Q.map((q,i)=>[q,i]).filter(([q,i])=>filt==='alla'||(filt==='m'?st[i]!=='k':q[0]===filt));
+  $('#qList').innerHTML=rows.length?rows.map(([q,i])=>`<details class="q" style="--c:${T[q[0]].c}" data-i="${i}"><summary><span class="dot ${st[i]||''}"></span><span><span class="tag">${T[q[0]].n}</span>${q[1]}</span></summary><div class="ans">${q[2]}<div class="rate"><button class="k ${st[i]==='k'?'on':''}" data-r="k">Jag kan den</button><button class="m ${st[i]==='m'?'on':''}" data-r="m">Öva mer</button></div></div></details>`).join(''):'<p class="lead">Snyggt – du har markerat alla frågor som klara!</p>';
+}
+$('#fChips').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;filt=b.dataset.f;chips();list()});
+$('#qList').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;const d=b.closest('.q'),i=d.dataset.i;st[i]=st[i]===b.dataset.r?'':b.dataset.r;save();prog();
+  d.querySelector('.dot').className='dot '+(st[i]||'');d.querySelectorAll('[data-r]').forEach(x=>x.classList.toggle('on',x.dataset.r===st[i]))});
+$('#tl').innerHTML=TL.map(([y,t])=>`<li><b>${y}</b>${t}</li>`).join('');
+let cards=FC.slice();
+const deck=$('#deck');
+function deckR(){deck.innerHTML=cards.map(([t,d,k])=>`<div class="fc" style="--c:${T[k].c}" role="button" tabindex="0"><div class="t">${t}</div><div class="d">${d}</div><small>Tryck för att vända</small></div>`).join('');deck.scrollLeft=0;pos()}
+function idx(){return Math.round(deck.scrollLeft/deck.clientWidth)}
+function pos(){$('#pos').textContent=`${idx()+1} / ${cards.length}`}
+function go(n){const c=deck.children[Math.max(0,Math.min(cards.length-1,idx()+n))];c&&deck.scrollTo({left:c.offsetLeft-deck.offsetLeft+16-16,behavior:'smooth'})}
+deck.addEventListener('scroll',()=>requestAnimationFrame(pos));
+deck.addEventListener('click',e=>{const c=e.target.closest('.fc');c&&c.classList.toggle('flip')});
+deck.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();e.target.closest('.fc')?.classList.toggle('flip')}});
+$('#prev').onclick=()=>go(-1);$('#next').onclick=()=>go(1);
+$('#shuf').onclick=()=>{cards.sort(()=>Math.random()-.5);deckR()};
+document.addEventListener('keydown',e=>{if(!$('#v-kort').classList.contains('on'))return;if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)});
+let qs=[],qi=0,pts=0;
+function qStart(){qs=QZ.map(q=>q).sort(()=>Math.random()-.5).slice(0,12);qi=0;pts=0;qShow()}
+function qShow(){
+  if(qi>=qs.length){const p=Math.round(100*pts/qs.length);$('#qz').innerHTML=`<div class="n">Resultat</div><div class="score">${pts}/${qs.length}</div><p>${p>=85?'Grymt! Du är redo för provet.':p>=60?'Bra jobbat – repetera frågorna du missade.':'Läs igenom Läs-fliken och försök igen.'}</p><button class="big" id="again">Gör om quizet</button>`;$('#again').onclick=qStart;return}
+  const q=qs[qi];
+  $('#qz').innerHTML=`<div class="n">Fråga ${qi+1} av ${qs.length} · ${pts} rätt</div><h3>${q[0]}</h3>${q[1].map((o,j)=>`<button class="opt" data-j="${j}">${o}</button>`).join('')}<div id="qfb"></div>`;
+}
+$('#qz').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||$('#qz').dataset.done==='1')return;const q=qs[qi],j=+b.dataset.j;
+  $('#qz').dataset.done='1';$('#qz').querySelectorAll('.opt').forEach((o,k)=>{if(k===q[2])o.classList.add('r');else if(k===j)o.classList.add('w')});
+  if(j===q[2])pts++;$('#qfb').innerHTML=`<p class="ex">${j===q[2]?'<b>Rätt!</b> ':'<b>Inte riktigt.</b> '}${q[3]}</p><button class="big" id="nx">${qi+1<qs.length?'Nästa fråga':'Se resultat'}</button>`;
+  $('#nx').onclick=()=>{qi++;$('#qz').dataset.done='0';qShow()}});
+const views=['fragor','las','kort','quiz'];
+function show(v){if(!views.includes(v))v='fragor';views.forEach(x=>$('#v-'+x).classList.toggle('on',x===v));document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));window.scrollTo(0,0);if(v==='kort')pos()}
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;if(location.hash!=='#'+b.dataset.v)location.hash=b.dataset.v;else show(b.dataset.v)});
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+const now=new Date(),test=new Date(2026,11,15),days=Math.round((new Date(test.getFullYear(),test.getMonth(),test.getDate())-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/864e5);
+$('#cd').textContent=days>1?`Provet 15 december · ${days} dagar kvar`:days===1?'Provet är i morgon!':days===0?'Provet är i dag – lycka till!':'Provet 15 december';
+chips();list();prog();deckR();qStart();show(location.hash.slice(1));
+}
+</script>
+</body>
+</html>
