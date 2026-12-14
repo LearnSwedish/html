@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vems hund är det?</title>
+<style>
+  :root {
+    --ink: #1f2328;
+    --muted: #8b8580;
+    --paper: #f7f5f2;
+    --anna: #e07a5f;
+    --erik: #3d5a80;
+    --hl: #ffd166;
+    --hl-line: #f0a202;
+    --hl-c: #3fbf88;
+    --line: #ece8e2;
+    --sw: #c0573e;
+    --drawer: 600px;
+    --sans: "Avenir Next", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: auto; }
+  body {
+    font-family: var(--sans);
+    color: var(--ink);
+    background:
+      radial-gradient(circle at 15% 10%, #fde4d6 0, transparent 38%),
+      radial-gradient(circle at 90% 95%, #d9e5f3 0, transparent 42%),
+      var(--paper);
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    padding: 3vh 5vw;
+    transition: padding .35s ease;
+  }
+  .stage { width: 100%; max-width: 640px; }
+
+  header { text-align: center; margin-bottom: clamp(1rem, 3.5vh, 2.5rem); }
+  .eyebrow {
+    display: inline-block; font-size: .72rem; font-weight: 600; letter-spacing: .16em;
+    text-transform: uppercase; color: var(--muted);
+    border: 1px solid var(--line); background: rgba(255,255,255,.6);
+    padding: .3rem .8rem; border-radius: 999px; margin-bottom: .7rem;
+  }
+  h1 { font-size: clamp(1.5rem, min(4vw, 4.2vh), 2.3rem); font-weight: 700; letter-spacing: -.02em; }
+
+  /* Chat */
+  .chat {
+    display: flex; flex-direction: column;
+    gap: clamp(.35rem, 1.1vh, .8rem);
+    font-size: clamp(.92rem, min(2.1vw, 2.15vh), 1.18rem);
+    line-height: 1.45;
+  }
+  .msg { display: flex; align-items: flex-end; gap: .55rem; max-width: 84%; }
+  .msg.anna { align-self: flex-start; }
+  .msg.erik { align-self: flex-end; flex-direction: row-reverse; }
+  .av {
+    flex: none; width: 2.1em; height: 2.1em; border-radius: 50%;
+    display: grid; place-items: center; color: #fff; font-size: .72em; font-weight: 700;
+  }
+  .anna .av { background: var(--anna); }
+  .erik .av { background: var(--erik); }
+  .bubble {
+    padding: .55em .95em; border-radius: 1.25em;
+    transition: color .3s;
+  }
+  .anna .bubble {
+    background: #fff; border-bottom-left-radius: .35em;
+    box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 8px 22px -14px rgba(60,40,20,.35);
+  }
+  .erik .bubble {
+    background: var(--erik); color: #fff; border-bottom-right-radius: .35em;
+    box-shadow: 0 8px 22px -14px rgba(30,50,80,.6);
+  }
+
+  /* Highlighting */
+  .seg { border-radius: 4px; transition: background .25s, box-shadow .25s, color .25s; }
+  .chat.focus .anna .bubble { color: #cdc7bf; }
+  .chat.focus .erik .bubble { color: rgba(255,255,255,.4); }
+  .chat.focus .anna .seg.b, .chat.focus .anna .seg.c { color: var(--ink); }
+  .chat.focus .erik .seg.b, .chat.focus .erik .seg.c { color: #fff; }
+  .seg.a { background: var(--hl); box-shadow: 0 0 0 2px var(--hl); color: var(--ink) !important; font-weight: 600; }
+  .seg.b { box-shadow: inset 0 -3px 0 var(--hl-line); }
+  .seg.c { box-shadow: inset 0 -3px 0 var(--hl-c); }
+
+  /* Help button */
+  .help-btn {
+    position: fixed; top: 1.1rem; right: 1.1rem; z-index: 30;
+    width: 46px; height: 46px; border-radius: 50%;
+    border: none; background: #fff; color: var(--ink);
+    font: 700 1.25rem/1 var(--sans); cursor: pointer;
+    box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 8px 24px -10px rgba(0,0,0,.3);
+    transition: transform .2s, background .2s, color .2s;
+  }
+  .help-btn:hover { transform: scale(1.07); }
+  body.open .help-btn { opacity: 0; pointer-events: none; transform: scale(.8); }
+  .help-btn { transition: transform .2s, opacity .2s; }
+
+  /* Drawer */
+  .drawer {
+    position: fixed; top: 0; right: 0; bottom: 0; z-index: 20;
+    width: var(--drawer); max-width: 100vw;
+    background: #fff;
+    box-shadow: -24px 0 60px -30px rgba(0,0,0,.3);
+    transform: translateX(100%);
+    transition: transform .35s ease;
+    overflow-y: auto;
+    padding: 1.5rem 2.25rem 1.25rem;
+  }
+  body.open .drawer { transform: none; }
+  @media (min-width: 1000px) { body.open { padding-right: calc(var(--drawer) + 3vw); } }
+
+  .drawer-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+  .drawer h2 {
+    font-size: .72rem; letter-spacing: .16em; text-transform: uppercase;
+    color: var(--muted); font-weight: 600;
+  }
+  .close-btn {
+    width: 34px; height: 34px; border-radius: 50%; border: none; cursor: pointer;
+    background: var(--paper); color: var(--muted); padding: 0; flex: none;
+    display: grid; place-items: center; transition: background .2s, color .2s;
+  }
+  .close-btn:hover { background: var(--ink); color: #fff; }
+  .features { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; }
+  .feat {
+    display: flex; align-items: center; gap: .55rem;
+    text-align: left; font: 500 .84rem/1.25 var(--sans); color: var(--ink);
+    background: #fff; border: 1px solid var(--line); border-radius: 12px;
+    padding: .5rem .7rem; cursor: pointer; transition: background .2s, border-color .2s;
+  }
+  .feat > span:last-child { white-space: nowrap; }
+  .feat:hover { background: var(--paper); }
+  .feat .n {
+    flex: none; width: 1.55rem; height: 1.55rem; border-radius: 50%;
+    display: grid; place-items: center; font-size: .72rem; font-weight: 700;
+    background: var(--paper); color: var(--muted);
+  }
+  .feat[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .feat[aria-pressed="true"] .n { background: var(--hl); color: var(--ink); }
+
+  .explain { margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--line); }
+  .explain .hint { color: var(--muted); font-size: .93rem; line-height: 1.6; }
+  .explain h3 { font-size: 1.15rem; line-height: 1.3; letter-spacing: -.01em; margin-bottom: .55rem; }
+  .legend { display: flex; flex-wrap: wrap; gap: .45rem 1rem; margin-bottom: .75rem; font-size: .78rem; color: var(--muted); }
+  .legend span { display: inline-flex; align-items: center; gap: .4rem; }
+  .sw { width: 1.5rem; height: .85rem; border-radius: 3px; display: inline-block; }
+  .sw.a { background: var(--hl); }
+  .sw.b { box-shadow: inset 0 -3px 0 var(--hl-line); }
+  .sw.c { box-shadow: inset 0 -3px 0 var(--hl-c); }
+  .explain p { font-size: .9rem; line-height: 1.55; margin-bottom: .65rem; }
+  .explain em { font-style: normal; font-weight: 600; color: var(--sw); }
+  .explain .eg { background: var(--paper); border-radius: 12px; padding: .65rem .9rem; margin: .65rem 0; }
+  .explain .eg p { margin-bottom: .2rem; }
+  .explain .eg p:last-child { margin-bottom: 0; }
+  .explain .lit { color: var(--muted); font-size: .87rem; }
+  .nav { display: flex; justify-content: space-between; margin-top: .9rem; }
+  .nav button {
+    font: 500 .84rem var(--sans); color: var(--muted); background: none;
+    border: 1px solid var(--line); border-radius: 999px; padding: .45rem 1rem; cursor: pointer;
+  }
+  .nav button:hover { color: var(--ink); border-color: var(--muted); }
+
+  @media (max-width: 999px) {
+    .drawer {
+      top: auto; left: 0; width: 100%; max-height: 55vh;
+      border-radius: 22px 22px 0 0; transform: translateY(100%);
+      padding: 1.5rem 1.25rem 2rem;
+    }
+    body.open { padding-bottom: 57vh; align-items: flex-start; }
+    .msg { max-width: 92%; }
+  }
+body{height:auto}.stage{min-width:0}.feat{overflow-wrap:anywhere;min-width:0}.drawer{overscroll-behavior:contain}.drawer-head{position:sticky;top:0;background:#fff;z-index:2;padding:10px 0;margin:0 0 6px}.drawer{padding-top:0}.explain strong{font-weight:750}.explain .eg strong{color:var(--ink);background:var(--hl);border-radius:3px}.explain .eg .lit strong{background:none;text-decoration:underline;text-underline-offset:3px}.explain .eg p{overflow-wrap:anywhere}.nav{gap:4px}.nav button{padding:.5rem .7rem}.explain .legend{line-height:1.55}.feat span:last-child{min-width:0}
+@media(max-width:999px){.drawer{max-height:56dvh;padding:0 14px 20px}.feat{font-size:.8rem;padding:.45rem;gap:.35rem}.drawer-head h2{letter-spacing:.07em}.nav button{font-size:13px}.stage header{padding:10px 38px}.drawer-head{margin-bottom:4px}.explain{margin-top:10px;padding-top:12px}body.open{padding-bottom:60dvh}}
+</style>
+</head>
+<body>
+
+<button class="help-btn" id="helpBtn" aria-expanded="false" aria-controls="drawer" title="Grammatik öffnen">?</button>
+
+<div class="stage">
+  <header>
+    <h1>Vems hund är det?</h1>
+  </header>
+  <div class="chat" id="chat"></div>
+</div>
+
+<aside lang="de" inert class="drawer" id="drawer" aria-label="Grammatik">
+  <div class="drawer-head"><h2>Schwedisch und Deutsch · 10 Unterschiede</h2><button class="close-btn" id="closeBtn" aria-label="Schließen"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1l10 10M11 1L1 11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
+  <div class="features" id="features"></div>
+  <div class="explain" id="explain"></div>
+</aside>
+
+<script>
+/* Each segment: plain string, or [text, "tags"]; a tag is feature number + role (a, b or c). */
+const LINES = [
+'Hej Erik! Jag visste inte [att|2c] du [hade|2a] [hund|2b]!',
+'Hej! Nej, det är inte [min|4a] [hund|4b]. Den [har|1a 10a] [följt|1b 10b] [efter|1b] [mig|5a] hela vägen från stationen.',
+'Men vänta lite … Jag [känner|8a] [igen|8b] [den|8c]! Ser du [det|6a] [gula|6b] [hus|4b][et|6a 4b] där borta?',
+'Ja, det med [de|6a] [stora|6b] fönstr[en|6a]? [Jag|3b] [bor|3a] precis bredvid.',
+'Gör du? [Min bror|3b] [bor|3a] där! [Han|3b] [har|1a 3a 10a] [köpt|1b 10b] [en|4a] [liten|4c] [hund|4b] [som|2c] [ser|2a] [precis|2b] ut så där.',
+'Jaha! [Har|1a 3a 10a] [han|3b 9b] [tappat bort|1b 10b] [sin|9a 4a] [hund|9c 4b]?',
+'Jag vet inte. [Jag|3b] [kan|1a 3a] [ringa|1b] [honom|5a] och fråga. Han brukar [ta|8a] [med|8b] [hunden|8c] till jobbet.',
+'Gör det! [Jag|3b] [kan|1a 3a] [vänta|1b] här. Kolla, [öronen|7b] [är|7c] ju alldeles [blöta|7a]! Och nu [har|1a 10a] den [somnat|1b 10b] under [mitt|4a] [bord|4b].',
+'[Jag|3b] [har|1a 3a 10a] [pratat|1b 10b] [med|5b] [honom|5a] nu. [Hans|9a] [hund|9c] är hemma. Han säger [att|2c] [den|9b] [fortfarande|2b] [ligger|2a] i [sin|9a 4a] [säng|9c 4b].',
+'Jaha … Då [har|3a] [jag|3b] väl hund nu, då!'
+].map((s,i)=>[i%2?'Erik':'Anna',s.split(/(\[[^\]]+\])/).map(p=>p.startsWith('[')?p.slice(1,-1).split('|'):p)]);
+function topic(label,title,labels,rule,pairs,tip){
+ const legend=Object.fromEntries(labels.map((l,i)=>['abc'[i],l]));
+ const fmt=x=>x.replace(/\*(.*?)\*/g,'<strong>$1</strong>');
+ return {label,title,legend,html:'<p>'+rule+'</p>'+pairs.map(([sv,de])=>'<div class="eg"><p lang="sv">'+fmt(sv)+'</p><p class="lit">'+fmt(de)+'</p></div>').join('')+'<p>'+tip+'</p>'};
+}
+const FEATURES=[
+topic('Satzklammer','1. Wo steht das zweite Verb?',['finites Verb','Infinitiv oder Supinum'],
+'Im Deutschen steht der zweite Teil der Verbgruppe oft am Satzende. Im Schwedischen steht er in der Regel <strong>vor dem Objekt</strong> oder der Ortsangabe.',
+[['Jag *kan ringa* honom.','Ich *kann* ihn *anrufen*.'],['Han *har köpt* en liten hund.','Er *hat* einen kleinen Hund *gekauft*.']],
+'Die Verben müssen nicht direkt nebeneinanderstehen. In der Frage <em>Har han tappat bort sin hund?</em> steht das Subjekt <em>han</em> dazwischen.'),
+topic('Nebensätze','2. Das Verb bleibt vor dem Objekt',['finites Verb','weiteres Satzglied','Einleitung'],
+'Nach <i>dass</i> steht das finite Verb im Deutschen meist am Ende. Im Schwedischen bleibt es vor dem Objekt oder der Ortsangabe. Achte auf <em>hade</em> und <em>ligger</em>.',
+[['… att du *hade* hund.','… dass du einen Hund *hattest*.'],['… att den fortfarande *ligger* i sin säng.','… dass er immer noch in seinem Bett *liegt*.']],
+'Mit <em>inte</em> sieht man noch etwas anderes. Im Hauptsatz heißt es <em>du hade inte hund</em>, im Nebensatz <em>att du inte hade hund</em>. Hier steht <em>inte</em> vor dem finiten Verb.'),
+topic('Eine Form für alle','3. Wer wohnt hier?',['Verbform','Subjekt'],
+'Im Deutschen ändert sich die Verbform mit der Person. Im Schwedischen bleibt sie für alle Personen gleich, solange die Zeitform gleich bleibt.',
+[['Jag *bor* precis bredvid.','Ich *wohne* direkt daneben.'],['Min bror *bor* där!','Mein Bruder *wohnt* dort!'],['Jag *har* pratat med honom. Han *har* köpt en hund.','Ich *habe* mit ihm gesprochen. Er *hat* einen Hund gekauft.']],
+'Das gilt auch im Plural. <em>Vi bor</em> bedeutet <i>wir wohnen</i>, <em>ni bor</em> bedeutet <i>ihr wohnt</i>.'),
+topic('En oder ett?','4. Zwei grammatische Geschlechter',['Begleiter','Substantiv','Adjektiv'],
+'Schwedische Substantive sind entweder <em>en</em>-Wörter oder <em>ett</em>-Wörter. Das deutsche Geschlecht hilft dir dabei nur bedingt.',
+[['*en* hund → *min* hund','ein Hund → mein Hund'],['*ett* bord → *mitt* bord','ein Tisch → mein Tisch'],['*en* säng → *sin* säng','ein Bett → sein Bett']],
+'Lerne den Artikel gleich mit. Sowohl <i>der Hund</i> als auch <i>der Tisch</i> sind maskulin, aber auf Schwedisch heißt es <em>en hund</em> und <em>ett bord</em>.'),
+topic('Akkusativ & Dativ','5. Ihn oder ihm? Beides heißt „honom“',['Objektform','Präposition'],
+'Bei <i>anrufen</i> steht der Akkusativ, nach <i>mit</i> der Dativ. Das schwedische Pronomen hat in beiden Fällen dieselbe Objektform.',
+[['Jag kan ringa *honom*.','Ich kann *ihn* anrufen.'],['Jag har pratat med *honom* nu.','Ich habe jetzt mit *ihm* gesprochen.']],
+'Genauso entspricht <em>mig</em> je nach Zusammenhang <i>mich</i> oder <i>mir</i>. Als Subjekt stehen dagegen <em>han</em> und <em>jag</em>.'),
+topic('Bestimmtheit','6. Warum „det“ und „-et“?',['Artikel und Endung','Adjektiv'],
+'Im Schwedischen hängt der bestimmte Artikel meist am Substantiv. Aus <em>ett hus</em> wird <em>huset</em>. Steht ein Adjektiv davor, kommt normalerweise noch ein Artikel hinzu.',
+[['*det* gula hus*et*','*das* gelbe Haus'],['*de* stora fönstr*en*','*die* großen Fenster']],
+'Diese doppelte Markierung heißt <i>doppelte Bestimmtheit</i>. Vor dem Adjektiv steht <em>den</em> bei en-Wörtern, <em>det</em> bei ett-Wörtern und <em>de</em> im Plural.'),
+topic('Adjektive nach är','7. Warum „blöta“?',['Adjektiv','Subjekt','Form von vara'],
+'Nach <i>sein</i> bleibt das deutsche Adjektiv unverändert. Nach <em>vara</em> richtet sich das schwedische Adjektiv auch hier nach Geschlecht und Zahl des Subjekts.',
+[['Hunden är *blöt*.','Der Hund ist *nass*.'],['Örat är *blött*.','Das Ohr ist *nass*.'],['Öronen är ju alldeles *blöta*!','Die Ohren sind ja ganz *nass*!']],
+'Hier hörst du den Unterschied besonders gut. Ein Ohr ist <em>blött</em>, zwei Ohren sind <em>blöta</em>.'),
+topic('Verbpartikeln','8. Wohin mit der Partikel?',['Verb','Partikel','Objekt'],
+'Im Deutschen steht die abgetrennte Partikel oft am Satzende. Im Schwedischen steht die betonte Partikel vor dem Objekt, auch vor einem Pronomen.',
+[['Jag *känner igen* den!','Ich *erkenne* ihn *wieder*!'],['Han brukar *ta med* hunden till jobbet.','Er *nimmt* den Hund normalerweise zur Arbeit *mit*.']],
+'Lerne die Wörter zusammen. Auch im Infinitiv schreibt man <em>känna igen</em> und <em>ta med</em> getrennt, auf Deutsch dagegen <i>wiedererkennen</i> und <i>mitnehmen</i>.'),
+topic('Sin oder hans?','9. Wem gehört der Hund?',['Possessivwort','Bezugssubjekt','Besitz'],
+'Bezieht sich das Possessivwort auf das Subjekt desselben Teilsatzes, verwendet man in der dritten Person meist <em>sin, sitt</em> oder <em>sina</em>.',
+[['Har han tappat bort *sin* hund?','Hat er *seinen* Hund verloren?'],['*Hans* hund är hemma.','*Sein* Hund ist zu Hause.']],
+'Im ersten Satz ist <em>han</em> der Besitzer. Im zweiten ist <em>hans hund</em> selbst das Subjekt. Und bei <em>att den ligger i sin säng</em> gehört das Bett dem Hund.'),
+topic('Perfekt mit ha','10. Ein Hilfsverb genügt',['Hilfsverb','Supinum'],
+'Im Deutschen bildest du das Perfekt mit <i>haben</i> oder <i>sein</i>. Im Schwedischen nimmst du in beiden Fällen <em>har</em> und eine Verbform namens <i>Supinum</i>.',
+[['Han *har köpt* en liten hund.','Er *hat* einen kleinen Hund *gekauft*.'],['Den *har följt* efter mig.','Er *ist* mir *gefolgt*.'],['Nu *har* den *somnat* under mitt bord.','Jetzt *ist* er unter meinem Tisch *eingeschlafen*.']],
+'Vergleiche <em>den har somnat</em> (er ist eingeschlafen) mit <em>den sover</em> (er schläft). Das erste beschreibt den Übergang, das zweite den Zustand.')
+];
+const HINT='<p class="hint">Wähle ein Thema. Die passenden Wörter werden im Gespräch markiert. Unter den Themen findest du die Erklärung mit deutschen Beispielen. Mit ← und → wechselst du das Thema.</p>';
+const chatEl = document.getElementById("chat");
+const segs = [];
+
+LINES.forEach(([who, parts]) => {
+  const m = document.createElement("div");
+  m.className = "msg " + who.toLowerCase();
+  const av = document.createElement("div");
+  av.className = "av";
+  av.textContent = who[0];
+  av.title = who;
+  const b = document.createElement("p");
+  b.className = "bubble";
+  parts.forEach(part => {
+    if (typeof part === "string") { b.append(part); return; }
+    const s = document.createElement("span");
+    s.className = "seg";
+    s.textContent = part[0];
+    s.dataset.tags = part[1];
+    segs.push(s);
+    b.append(s);
+  });
+  m.append(av, b);
+  chatEl.append(m);
+});
+
+const featEl = document.getElementById("features");
+const explainEl = document.getElementById("explain");
+explainEl.innerHTML = HINT;
+let current = null;
+
+const btns = FEATURES.map((f, i) => {
+  const b = document.createElement("button");
+  b.className = "feat";
+  b.setAttribute("aria-pressed", "false");
+  b.innerHTML = `<span class="n">${i + 1}</span><span>${f.label}</span>`;
+  b.onclick = () => select(current === i ? null : i);
+  featEl.append(b);
+  return b;
+});
+
+function select(i) {
+  current = i;
+  const drawer=document.getElementById('drawer');
+  btns.forEach((b, j) => b.setAttribute("aria-pressed", String(j === i)));
+  segs.forEach(s => {
+    s.classList.remove("a", "b", "c");
+    if (i === null) return;
+    s.dataset.tags.split(" ").forEach(t => {
+      const m = t.match(/^(\d+)([abc])$/);
+      if (m && Number(m[1]) === i + 1) s.classList.add(m[2]);
+    });
+  });
+  chatEl.classList.toggle("focus", i !== null);
+  if (i === null) { explainEl.innerHTML = HINT; return; }
+
+  const f = FEATURES[i];
+  const legend = Object.entries(f.legend)
+    .map(([k, v]) => `<span><i class="sw ${k}"></i>${v}</span>`).join("");
+  explainEl.innerHTML = `<h3>${f.title}</h3><div class="legend">${legend}</div>${f.html}
+    <div class="nav"><button id="prev">← Zurück</button><button id="next">Weiter →</button></div>`;
+  const examples=[...document.querySelectorAll('.msg')].filter(row=>row.querySelector('.seg.a,.seg.b,.seg.c'));
+  let n=0;
+  function showLine(){
+    if(current!==i)return;
+    const rect=examples[n].getBoundingClientRect();
+    const h=innerWidth<1000?drawer.getBoundingClientRect().top:innerHeight;
+    if(rect.top<8||rect.bottom>h-8)window.scrollBy(0,rect.top-(h-rect.height)/2);
+  }
+  if(examples.length>1){
+    const cycle=document.createElement('button');
+    cycle.textContent='Stelle 1/'+examples.length;
+    cycle.title='Nächste Stelle im Dialog';
+    cycle.onclick=()=>{n=(n+1)%examples.length;showLine();cycle.textContent='Stelle '+(n+1)+'/'+examples.length};
+    document.getElementById('next').before(cycle);
+  }
+  drawer.scrollTop=0;
+  if(explainEl.offsetTop+explainEl.offsetHeight>drawer.clientHeight)
+    drawer.scrollTop=explainEl.offsetTop-drawer.querySelector('.drawer-head').offsetHeight;
+  requestAnimationFrame(showLine);
+  setTimeout(showLine,380);
+  document.getElementById("prev").onclick = () => select((i + 9) % 10);
+  document.getElementById("next").onclick = () => select((i + 1) % 10);
+}
+
+const helpBtn = document.getElementById("helpBtn");
+function setOpen(open) {
+  document.body.classList.toggle("open", open);
+  helpBtn.setAttribute("aria-expanded", String(open));
+  const d=document.getElementById("drawer");
+  d.inert=!open;
+  helpBtn.inert=open;
+  if (!open){select(null);helpBtn.focus({preventScroll:true})}
+  else {d.scrollTop=0;document.getElementById('closeBtn').focus({preventScroll:true})}
+}
+helpBtn.onclick = () => setOpen(true);
+document.getElementById("closeBtn").onclick = () => setOpen(false);
+
+document.addEventListener("keydown", e => {
+  if (!document.body.classList.contains("open")) return;
+  if (e.key === "Escape") setOpen(false);
+  if (e.key === "ArrowRight") select(current === null ? 0 : (current + 1) % 10);
+  if (e.key === "ArrowLeft") select(current === null ? 9 : (current + 9) % 10);
+});
+</script>
+</body>
+</html>
