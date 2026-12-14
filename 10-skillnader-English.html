@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vid busshållplatsen</title>
+<style>
+  :root {
+    --ink: #1f2328;
+    --muted: #8b8580;
+    --paper: #f7f5f2;
+    --anna: #e07a5f;
+    --erik: #3d5a80;
+    --hl: #ffd166;
+    --hl-line: #f0a202;
+    --hl-c: #3fbf88;
+    --line: #ece8e2;
+    --sw: #c0573e;
+    --drawer: 600px;
+    --sans: "Avenir Next", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: var(--sans);
+    color: var(--ink);
+    background:
+      radial-gradient(circle at 15% 10%, #fde4d6 0, transparent 38%),
+      radial-gradient(circle at 90% 95%, #d9e5f3 0, transparent 42%),
+      var(--paper);
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    padding: 3vh 5vw;
+    transition: padding .35s ease;
+  }
+  .stage { width: 100%; max-width: 640px; }
+
+  header { text-align: center; margin-bottom: clamp(1rem, 3.5vh, 2.5rem); }
+  .eyebrow {
+    display: inline-block; font-size: .72rem; font-weight: 600; letter-spacing: .16em;
+    text-transform: uppercase; color: var(--muted);
+    border: 1px solid var(--line); background: rgba(255,255,255,.6);
+    padding: .3rem .8rem; border-radius: 999px; margin-bottom: .7rem;
+  }
+  h1 { font-size: clamp(1.5rem, min(4vw, 4.2vh), 2.3rem); font-weight: 700; letter-spacing: -.02em; }
+
+  /* Chat */
+  .chat {
+    display: flex; flex-direction: column;
+    gap: clamp(.35rem, 1.1vh, .8rem);
+    font-size: clamp(.92rem, min(2.1vw, 2.15vh), 1.18rem);
+    line-height: 1.45;
+  }
+  .msg { display: flex; align-items: flex-end; gap: .55rem; max-width: 84%; }
+  .msg.anna { align-self: flex-start; }
+  .msg.erik { align-self: flex-end; flex-direction: row-reverse; }
+  .av {
+    flex: none; width: 2.1em; height: 2.1em; border-radius: 50%;
+    display: grid; place-items: center; color: #fff; font-size: .72em; font-weight: 700;
+  }
+  .anna .av { background: var(--anna); }
+  .erik .av { background: var(--erik); }
+  .bubble {
+    padding: .55em .95em; border-radius: 1.25em;
+    transition: color .3s;
+  }
+  .anna .bubble {
+    background: #fff; border-bottom-left-radius: .35em;
+    box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 8px 22px -14px rgba(60,40,20,.35);
+  }
+  .erik .bubble {
+    background: var(--erik); color: #fff; border-bottom-right-radius: .35em;
+    box-shadow: 0 8px 22px -14px rgba(30,50,80,.6);
+  }
+
+  /* Highlighting */
+  .seg { border-radius: 4px; transition: background .25s, box-shadow .25s, color .25s; }
+  .chat.focus .anna .bubble { color: #cdc7bf; }
+  .chat.focus .erik .bubble { color: rgba(255,255,255,.4); }
+  .chat.focus .anna .seg.b, .chat.focus .anna .seg.c { color: var(--ink); }
+  .chat.focus .erik .seg.b, .chat.focus .erik .seg.c { color: #fff; }
+  .seg.a { background: var(--hl); box-shadow: 0 0 0 2px var(--hl); color: var(--ink) !important; font-weight: 600; }
+  .seg.b { box-shadow: inset 0 -3px 0 var(--hl-line); }
+  .seg.c { box-shadow: inset 0 -3px 0 var(--hl-c); }
+
+  /* Help button */
+  .help-btn {
+    position: fixed; top: 1.1rem; right: 1.1rem; z-index: 30;
+    width: 46px; height: 46px; border-radius: 50%;
+    border: none; background: #fff; color: var(--ink);
+    font: 700 1.25rem/1 var(--sans); cursor: pointer;
+    box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 8px 24px -10px rgba(0,0,0,.3);
+    transition: transform .2s, background .2s, color .2s;
+  }
+  .help-btn:hover { transform: scale(1.07); }
+  body.open .help-btn { opacity: 0; pointer-events: none; transform: scale(.8); }
+  .help-btn { transition: transform .2s, opacity .2s; }
+
+  /* Drawer */
+  .drawer {
+    position: fixed; top: 0; right: 0; bottom: 0; z-index: 20;
+    width: var(--drawer); max-width: 100vw;
+    background: #fff;
+    box-shadow: -24px 0 60px -30px rgba(0,0,0,.3);
+    transform: translateX(100%);
+    transition: transform .35s ease;
+    overflow-y: auto;
+    padding: 1.5rem 2.25rem 1.25rem;
+  }
+  body.open .drawer { transform: none; }
+  @media (min-width: 1000px) { body.open { padding-right: calc(var(--drawer) + 3vw); } }
+
+  .drawer-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+  .drawer h2 {
+    font-size: .72rem; letter-spacing: .16em; text-transform: uppercase;
+    color: var(--muted); font-weight: 600;
+  }
+  .close-btn {
+    width: 34px; height: 34px; border-radius: 50%; border: none; cursor: pointer;
+    background: var(--paper); color: var(--muted); font: 400 1.35rem/1 var(--sans);
+    display: grid; place-items: center; transition: background .2s, color .2s;
+  }
+  .close-btn:hover { background: var(--ink); color: #fff; }
+  .features { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; }
+  .feat {
+    display: flex; align-items: center; gap: .55rem;
+    text-align: left; font: 500 .84rem/1.25 var(--sans); color: var(--ink);
+    background: #fff; border: 1px solid var(--line); border-radius: 12px;
+    padding: .5rem .7rem; cursor: pointer; transition: background .2s, border-color .2s;
+  }
+  .feat > span:last-child { white-space: nowrap; }
+  .feat:hover { background: var(--paper); }
+  .feat .n {
+    flex: none; width: 1.55rem; height: 1.55rem; border-radius: 50%;
+    display: grid; place-items: center; font-size: .72rem; font-weight: 700;
+    background: var(--paper); color: var(--muted);
+  }
+  .feat[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .feat[aria-pressed="true"] .n { background: var(--hl); color: var(--ink); }
+
+  .explain { margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--line); }
+  .explain .hint { color: var(--muted); font-size: .93rem; line-height: 1.6; }
+  .explain h3 { font-size: 1.15rem; line-height: 1.3; letter-spacing: -.01em; margin-bottom: .55rem; }
+  .legend { display: flex; flex-wrap: wrap; gap: .45rem 1rem; margin-bottom: .75rem; font-size: .78rem; color: var(--muted); }
+  .legend span { display: inline-flex; align-items: center; gap: .4rem; }
+  .sw { width: 1.5rem; height: .85rem; border-radius: 3px; display: inline-block; }
+  .sw.a { background: var(--hl); }
+  .sw.b { box-shadow: inset 0 -3px 0 var(--hl-line); }
+  .sw.c { box-shadow: inset 0 -3px 0 var(--hl-c); }
+  .explain p { font-size: .9rem; line-height: 1.55; margin-bottom: .65rem; }
+  .explain em { font-style: normal; font-weight: 600; color: var(--sw); }
+  .explain .eg { background: var(--paper); border-radius: 12px; padding: .65rem .9rem; margin: .65rem 0; }
+  .explain .eg p { margin-bottom: .2rem; }
+  .explain .eg p:last-child { margin-bottom: 0; }
+  .explain .lit { color: var(--muted); font-size: .87rem; }
+  .nav { display: flex; justify-content: space-between; margin-top: .9rem; }
+  .nav button {
+    font: 500 .84rem var(--sans); color: var(--muted); background: none;
+    border: 1px solid var(--line); border-radius: 999px; padding: .45rem 1rem; cursor: pointer;
+  }
+  .nav button:hover { color: var(--ink); border-color: var(--muted); }
+
+  @media (max-width: 700px) {
+    .drawer {
+      top: auto; left: 0; width: 100%; max-height: 55vh;
+      border-radius: 22px 22px 0 0; transform: translateY(100%);
+      padding: 1.5rem 1.25rem 2rem;
+    }
+    body.open { padding-bottom: 57vh; align-items: flex-start; }
+    .msg { max-width: 92%; }
+  }
+</style>
+</head>
+<body>
+
+<button class="help-btn" id="helpBtn" aria-expanded="false" aria-controls="drawer" title="Grammar notes">?</button>
+
+<div class="stage">
+  <header>
+    <h1>Vid busshållplatsen</h1>
+  </header>
+  <div class="chat" id="chat"></div>
+</div>
+
+<aside class="drawer" id="drawer" aria-label="Grammar notes">
+  <div class="drawer-head"><h2>Swedish vs English – ten differences</h2><button class="close-btn" id="closeBtn" aria-label="Close">×</button></div>
+  <div class="features" id="features"></div>
+  <div class="explain" id="explain"></div>
+</aside>
+
+<script>
+/* Each segment: plain string, or [text, "tags"]; a tag is feature number + role (a, b or c). */
+const LINES = [
+  ["Anna", ["Hej! ", ["Känner","7a 8a"], " ", ["du","7b"], " ", ["igen","8a"], " mig? Vi träffades på svenskkursen ", ["i måndags","10a"], "."]],
+  ["Erik", ["Ja, hej! Förlåt, jag ", ["kommer","7b 8a"], " ", ["inte","7a"], " ", ["ihåg","8a"], " ", ["ditt","3a"], " ", ["namn","3b"], "."]],
+  ["Anna", ["Anna. ", ["Bor","7a"], " ", ["du","7b"], " här?"]],
+  ["Erik", ["Ja, jag flyttade hit ", ["för","10a"], " ", ["två veckor","10b"], " ", ["sedan","10a"], ". Jag har ",
+            ["ett","3a"], " ", ["litet","5a"], " ", ["hus","3b 5b"], " där borta."]],
+  ["Anna", ["Är ", ["hus","4b 5b"], ["et","4a 5b"], " ", ["nytt","5a"], "?"]],
+  ["Erik", ["Nej, ", ["det","5b"], " är ", ["gammalt","5a"], " men ", ["mysigt","5a"], ". ",
+            ["Nu","1b"], " ", ["väntar","1a 6a"], " ", ["jag","1c"], " på bussen. Den ", ["kommer","6a"], " ",
+            ["om","10a"], " ", ["tio minuter","10b"], "."]],
+  ["Anna", ["Jag kan köra dig! ", ["Den","4a"], " ", ["röda","4b 5a"], " ", ["bil","4b 5b"], ["en","4a 5b"], " där är ", ["min","3a"], "."]],
+  ["Erik", [["Har","7a"], " ", ["du","7b"], " ", ["en","3a"], " ", ["bil","3b"], "? Jag har ", ["ingen","3a"], ", ",
+            ["eftersom","2b"], " jag ", ["inte","2a"], " ", ["har","2b 8a"], " ", ["råd","8a"], "."]],
+  ["Anna", ["Ja … nej, egentligen inte. ", ["Min bror","9b"], " lånar mig ", ["sin","9a"], " ", ["bil","9b"], " ibland. ",
+            ["Idag","1b"], " ", ["kör","1a"], " ", ["jag","1c 9b"], " ", ["hans","9a"], " ", ["bil","9b"], ", och han tar bussen!"]],
+  ["Erik", ["Ha ha! Tack, gärna!"]],
+];
+
+const FEATURES = [
+  { label: "Verb second (V2)", title: "1. The verb always comes second",
+    legend: { a: "finite verb", b: "first element", c: "subject" },
+    html: `<p>In a Swedish main clause, the finite verb (the verb that shows tense) must be the <strong>second element</strong>. If the sentence starts with something other than the subject, such as a time word, the subject moves to the position <strong>after</strong> the verb.</p>
+    <div class="eg"><p><em>Nu väntar jag på bussen.</em> <span class="lit">– ‘Now wait I for the bus.’</span></p>
+    <p><em>Idag kör jag hans bil.</em> <span class="lit">– ‘Today drive I his car.’</span></p></div>
+    <p>English keeps the subject first: <i>Today I’m driving his car.</i> <em>Idag jag kör</em> is a very common learner mistake.</p>` },
+
+  { label: "“inte” before the verb", title: "2. Where “inte” goes in a subordinate clause",
+    legend: { a: "sentence adverb", b: "conjunction and finite verb" },
+    html: `<p>Words such as <em>inte</em> (‘not’) and <em>aldrig</em> (‘never’) are sentence adverbs. Their position depends on the type of clause:</p>
+    <div class="eg"><p>Main clause: <em>Jag har inte råd.</em> – <i>inte</i> comes <strong>after</strong> the verb.</p>
+    <p>Subordinate clause: <em>… eftersom jag inte har råd.</em> – <i>inte</i> comes <strong>before</strong> the verb.</p></div>
+    <p>A subordinate clause cannot stand on its own. It is usually introduced by a word such as <em>eftersom</em> (‘because’), <em>att</em> (‘that’) or <em>när</em> (‘when’).</p>
+    <p>Swedish teachers often call this the <strong>BIFF rule</strong>: <i>Bisats – Inte – Före – Finita verbet</i>, i.e. ‘in a subordinate clause, <i>inte</i> comes before the finite verb’.</p>` },
+
+  { label: "en and ett", title: "3. Two genders: en and ett",
+    legend: { a: "word that follows the gender", b: "noun" },
+    html: `<p>Every Swedish noun is either an <em>en</em> word or an <em>ett</em> word. There is no reliable rule, so it is best to learn each noun together with its article.</p>
+    <div class="eg"><p><em>en bil</em> – a car &nbsp;·&nbsp; <em>ett hus</em> – a house &nbsp;·&nbsp; <em>ett namn</em> – a name</p></div>
+    <p>The gender affects other small words as well:</p>
+    <div class="eg">
+      <p><em>min bil</em> – but <em>mitt hus</em></p>
+      <p><em>ditt namn</em> – because <i>namn</i> is an ett word (an en word would take <em>din</em>)</p>
+      <p><em>Jag har ingen</em> (bil) – an ett word would take <em>inget</em></p>
+    </div>
+    <p>In English, <i>a</i>, <i>my</i>, <i>your</i> and <i>no</i> never change, whatever the noun.</p>` },
+
+  { label: "Definite forms", title: "4. ‘The’ as an ending – and sometimes twice",
+    legend: { a: "definite marker", b: "adjective and noun" },
+    html: `<p>Swedish has no separate word for ‘the’ in front of a noun. Instead, an <strong>ending</strong> is added:</p>
+    <div class="eg"><p><em>hus → huset</em> (the house) &nbsp;·&nbsp; <em>bil → bilen</em> (the car)</p></div>
+    <p>When an adjective stands in front of the noun, Swedish <strong>also</strong> adds <em>den</em> (en words) or <em>det</em> (ett words). The noun keeps its ending, so ‘the’ is marked twice. This is called <strong>double definiteness</strong>.</p>
+    <div class="eg"><p><em>Den röda bilen</em></p><p class="lit">Word for word: ‘the red car-the’.</p></div>` },
+
+  { label: "Adjective endings", title: "5. Adjectives agree with the noun",
+    legend: { a: "adjective", b: "noun it describes" },
+    html: `<p>In English, an adjective never changes: <i>a small house, the house is old, the red car</i>. In Swedish, the ending depends on the noun’s gender, number and definiteness.</p>
+    <div class="eg">
+      <p>Ett word – add <em>-t</em>: <em>ett litet hus</em>; <em>Är huset nytt?</em>; <em>Det är gammalt men mysigt.</em></p>
+      <p>After <em>den/det</em> – add <em>-a</em>: <em>den röda bilen</em></p>
+      <p>En word, indefinite – no ending: <em>en röd bil</em> (not in the dialogue)</p>
+    </div>
+    <p>The <em>-t</em> ending is used even when the adjective comes after the verb, as in <em>Huset är gammalt</em>. Note that <em>litet</em> is the irregular ett form of <em>liten</em> (‘small’).</p>` },
+
+  { label: "No “-ing” form", title: "6. No continuous (‑ing) form",
+    legend: { a: "simple present with an ‑ing meaning" },
+    html: `<p>English distinguishes between <i>I wait</i> and <i>I am waiting</i>. Swedish normally uses the <strong>same simple form</strong> for both meanings:</p>
+    <div class="eg">
+      <p><em>Nu väntar jag på bussen.</em> – ‘I’m waiting for the bus now.’</p>
+      <p><em>Den kommer om tio minuter.</em> – ‘It’s coming in ten minutes.’</p>
+    </div>
+    <p>Never translate <i>I am waiting</i> as <em>jag är väntar</em>. That form does not exist.</p>
+    <p>If you really want to stress that something is in progress, Swedish can use <em>håller på att</em> + infinitive: <em>Jag håller på att laga mat</em> – ‘I’m (in the middle of) cooking.’</p>` },
+
+  { label: "No “do”", title: "7. Questions and negatives without ‘do’",
+    legend: { a: "verb first / inte", b: "subject / verb" },
+    html: `<p>English needs <i>do / does / did</i> for most questions and negatives. Swedish does not. For a question you simply <strong>put the main verb first</strong>; for a negative you add <em>inte</em> after the verb.</p>
+    <div class="eg">
+      <p><em>Känner du igen mig?</em> – ‘<b>Do</b> you recognise me?’</p>
+      <p><em>Bor du här?</em> – ‘<b>Do</b> you live here?’</p>
+      <p><em>Har du en bil?</em> – ‘<b>Do</b> you have a car?’</p>
+      <p><em>Jag kommer inte ihåg ditt namn.</em> – ‘I <b>don’t</b> remember your name.’</p>
+    </div>
+    <p>So there is no Swedish word for <i>do</i> to look for: the main verb does the whole job.</p>` },
+
+  { label: "Multi-word verbs", title: "8. One English verb, several Swedish words",
+    legend: { a: "parts of the expression" },
+    html: `<p>Many everyday meanings that English expresses with a single verb need <strong>two or more words</strong> in Swedish. Learn them as one unit:</p>
+    <div class="eg">
+      <p><em>känna igen</em> – recognise</p>
+      <p><em>komma ihåg</em> – remember</p>
+      <p><em>ha råd</em> – afford</p>
+    </div>
+    <p>The parts can be <strong>split up</strong> by other words: <em>Känner du igen mig?</em> and <em>Jag kommer inte ihåg ditt namn.</em> The small word (<em>igen</em>, <em>ihåg</em>) is stressed in speech.</p>
+` },
+
+  { label: "sin or hans?", title: "9. ‘His’: sin or hans",
+    legend: { a: "possessive", b: "subject and thing owned" },
+    html: `<p>English <i>his</i> can be ambiguous. Swedish uses two different words:</p>
+    <div class="eg">
+      <p><em>sin / sitt / sina</em> – refers back to the <strong>subject of the same clause</strong> (‘his own’, ‘her own’)</p>
+      <p><em>hans</em> / <em>hennes</em> – refers to <strong>someone else</strong></p>
+    </div>
+    <div class="eg"><p><em>Min bror lånar mig sin bil.</em> – the subject is <i>min bror</i>, and it is his own car: <em>sin</em>.</p>
+    <p><em>Idag kör jag hans bil.</em> – the subject is now <i>jag</i>, but the car is the brother’s: <em>hans</em>.</p></div>
+    <p><em>Min bror lånar mig hans bil</em> would mean <i>another</i> man’s car.</p>` },
+
+  { label: "Time expressions", title: "10. Prepositions of time",
+    legend: { a: "preposition or time word", b: "period of time" },
+    html: `<p>Swedish prepositions of time seldom match the English ones word for word. It is best to learn them as fixed patterns:</p>
+    <div class="eg">
+      <p><em>i måndags</em> – <b>last</b> Monday</p>
+      <p><em>för två veckor sedan</em> – two weeks <b>ago</b></p>
+      <p><em>om tio minuter</em> – <b>in</b> ten minutes (from now)</p>
+    </div>
+    <p>Note the contrast: <em>i måndags</em> means last Monday, but <em>på måndag</em> means next Monday. Also, <em>om</em> means ‘in’ only about the future. For the time something takes, Swedish uses <em>på</em>: <em>på tio minuter</em> – ‘in ten minutes’.</p>` },
+];
+
+const HINT = `<p class="hint">Choose a topic to see where it appears in the dialogue and what is happening in the Swedish.</p>`;
+
+const chatEl = document.getElementById("chat");
+const segs = [];
+
+LINES.forEach(([who, parts]) => {
+  const m = document.createElement("div");
+  m.className = "msg " + who.toLowerCase();
+  const av = document.createElement("div");
+  av.className = "av";
+  av.textContent = who[0];
+  av.title = who;
+  const b = document.createElement("p");
+  b.className = "bubble";
+  parts.forEach(part => {
+    if (typeof part === "string") { b.append(part); return; }
+    const s = document.createElement("span");
+    s.className = "seg";
+    s.textContent = part[0];
+    s.dataset.tags = part[1];
+    segs.push(s);
+    b.append(s);
+  });
+  m.append(av, b);
+  chatEl.append(m);
+});
+
+const featEl = document.getElementById("features");
+const explainEl = document.getElementById("explain");
+explainEl.innerHTML = HINT;
+let current = null;
+
+const btns = FEATURES.map((f, i) => {
+  const b = document.createElement("button");
+  b.className = "feat";
+  b.setAttribute("aria-pressed", "false");
+  b.innerHTML = `<span class="n">${i + 1}</span><span>${f.label}</span>`;
+  b.onclick = () => select(current === i ? null : i);
+  featEl.append(b);
+  return b;
+});
+
+function select(i) {
+  current = i;
+  btns.forEach((b, j) => b.setAttribute("aria-pressed", String(j === i)));
+  segs.forEach(s => {
+    s.classList.remove("a", "b", "c");
+    if (i === null) return;
+    s.dataset.tags.split(" ").forEach(t => {
+      const m = t.match(/^(\d+)([abc])$/);
+      if (m && Number(m[1]) === i + 1) s.classList.add(m[2]);
+    });
+  });
+  chatEl.classList.toggle("focus", i !== null);
+  if (i === null) { explainEl.innerHTML = HINT; return; }
+
+  const f = FEATURES[i];
+  const legend = Object.entries(f.legend)
+    .map(([k, v]) => `<span><i class="sw ${k}"></i>${v}</span>`).join("");
+  explainEl.innerHTML = `<h3>${f.title}</h3><div class="legend">${legend}</div>${f.html}
+    <div class="nav"><button id="prev">← Previous</button><button id="next">Next →</button></div>`;
+  document.getElementById("prev").onclick = () => select((i + 9) % 10);
+  document.getElementById("next").onclick = () => select((i + 1) % 10);
+}
+
+const helpBtn = document.getElementById("helpBtn");
+function setOpen(open) {
+  document.body.classList.toggle("open", open);
+  helpBtn.setAttribute("aria-expanded", String(open));
+  if (!open) select(null);
+}
+helpBtn.onclick = () => setOpen(true);
+document.getElementById("closeBtn").onclick = () => setOpen(false);
+
+document.addEventListener("keydown", e => {
+  if (!document.body.classList.contains("open")) return;
+  if (e.key === "Escape") setOpen(false);
+  if (e.key === "ArrowRight") select(current === null ? 0 : (current + 1) % 10);
+  if (e.key === "ArrowLeft") select(current === null ? 9 : (current + 9) % 10);
+});
+</script>
+</body>
+</html>
