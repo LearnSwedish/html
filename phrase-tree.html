@@ -56,7 +56,7 @@ footer{padding:16px 3px;position:relative}#progress{display:flex;gap:6px;align-i
 #wstart{padding:12px 26px;font-size:16px}
 .xclose{position:absolute;top:14px;right:14px;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#f1f3ea;color:#547069;transition:transform .3s ease,background .2s,color .2s}
 .xclose svg{width:20px;height:20px;display:block}.xclose:hover,.xclose:focus-visible{transform:rotate(90deg);background:#104c41;color:#fff}
-@keyframes wfade{from{opacity:0}}@keyframes wpop{from{opacity:0;transform:translateY(14px) scale(.96)}}
+@keyframes wfade{from{opacity:0}}@keyframes wpop{from{opacity:0}}
 .pt-red{color:#aa4527}
 #sprout .sp-stem{stroke:var(--sp-stem,#347663)}#sprout .sp-l1{fill:var(--sp-l1,#83b49a)}#sprout .sp-l2{fill:var(--sp-l2,#528c76)}#sprout .sp-l3{fill:var(--sp-l3,#b3cfa9)}#sprout .sp-vein{stroke:var(--sp-vein,#eff4df)}#sprout .sp-bud{fill:var(--sp-l2,#528c76)}
 body[data-mode=future]{--sp-stem:#2f6b8f;--sp-l1:#8ec5e6;--sp-l2:#4a8fc2;--sp-l3:#c3e2f3;--sp-vein:#f1f8fd}
@@ -89,7 +89,7 @@ body[data-mode=past]{--sp-stem:#7a5232;--sp-l1:#e3a35f;--sp-l2:#c2622f;--sp-l3:#
 #tree.start.four.eight .bubble{font-size:clamp(13px,3.2vw,22px);white-space:normal;height:100%;padding:10px 1px;border-radius:20px}}
 header{height:auto;min-height:74px;flex-wrap:wrap;padding:10px 0}.when{flex-wrap:wrap}
 header .when{flex:1;justify-content:flex-end}.when a[data-mode=past]{margin-left:auto}.when a[data-mode=future]{margin-right:auto}
-#brandword{display:inline-block;min-width:3.3em;text-align:left}
+#brandword{display:inline-block;min-width:2.9em;text-align:left}
 
 #tree.start.four.crown #choices{display:block;position:absolute;inset:0;padding:0;gap:0}
 #tree.start.four.crown #paths{z-index:-3}
@@ -101,6 +101,11 @@ header .when{flex:1;justify-content:flex-end}.when a[data-mode=past]{margin-left
 #tree.start.duo .bubble{position:absolute;margin:0;width:clamp(150px,19vw,240px);left:calc(var(--x) - clamp(75px,9.5vw,120px));top:calc(var(--y) - 40px)}
 #tree.start.duo .bubble:nth-child(1){--x:35%;--y:26%}#tree.start.duo .bubble:nth-child(2){--x:65%;--y:26%}
 @media (pointer:coarse) and (hover:none),(max-device-width:699px){#nomobile[hidden]{display:grid}}
+
+#tree.start.finished .bubble{grid-row:1}
+#tree.start.finished .bubble.next.left{grid-column:1;justify-self:end;margin-left:0;margin-right:var(--g)}
+#tree.start.finished .bubble.next.left::before{right:auto;left:100%}
+#tree.start.finished .bubble.next::before{background:var(--sp-stem,#347663);opacity:.6}
 /* 8 starts as a tree crown around the bud */
 #tree.start #paths{z-index:-3}
 #tree.start.four.eight #choices{display:block;position:absolute;inset:0;padding:0;gap:0}
@@ -116,9 +121,9 @@ header .when{flex:1;justify-content:flex-end}.when a[data-mode=past]{margin-left
 .when #deleteall:hover{background:#aa4527;color:white}#storytext .deletepart:hover,#storytext .deletepart:focus-visible{background:#c0392b;color:#fff}
 </style>
 <main><header><div class="brand"><svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true"><path d="M17 33V14Q16 3 28 3H34Q34 17 20 17V33Z" fill="#16564a"/><path d="M16 24Q1 24 1 10Q16 10 16 24" fill="#d97843"/><circle cx="10" cy="5" r="4" fill="#eab84d"/></svg><span>Phrase Tree <span class="pt-red" id="brandword">Today</span></span></div><nav class="when" aria-label="Före idag, idag, efter idag">
-<a href="#fore-idag" data-mode="past" data-en="Before today – tell what you did (past tense)">Före idag</a>
-<a href="#idag" data-mode="today" aria-current="page" data-en="Today – tell what you are going to do today">Idag</a>
-<a href="#efter-idag" data-mode="future" data-en="After today – tell what you are going to do (future)">Efter idag</a><button type="button" id="whatis" data-en="What is this? Read about Phrase Tree">Vad är detta?</button><button type="button" id="whypoint" data-en="What is the point? Read what you learn here">Vad är poängen?</button><button type="button" id="deleteall" data-en="Delete the entire story, including all three parts">Radera allt</button></nav></header>
+<a href="#fore-idag" data-mode="past" data-en="Before today">Före idag</a>
+<a href="#idag" data-mode="today" aria-current="page" data-en="Today">Idag</a>
+<a href="#efter-idag" data-mode="future" data-en="After today">Efter idag</a><button type="button" id="whatis" data-en="What is this?">Vad är detta?</button><button type="button" id="whypoint" data-en="What is the point?">Vad är poängen?</button><button type="button" id="deleteall" data-en="Delete the entire story">Radera allt</button></nav></header>
 <h1>Berätta om idag</h1><p id="hint" aria-live="polite"></p>
 <div id="tree" class="start">
 <svg id="sprout" viewBox="0 0 240 230" preserveAspectRatio="none" aria-hidden="true">
@@ -211,16 +216,21 @@ const timeSkip='Utan tidsuttryck',times=split('idag|på morgonen|efter frukost|i
 let stories={past:[],today:[],future:[]},dones={past:false,today:false,future:false},story=stories.today,storyDone=false;
 const PART_LABEL={past:'Före idag',today:'Idag',future:'Efter idag'},PART_ORDER=['past','today','future'];
 let mode='today';
-const NEXT_MODE={past:{to:'today',hash:'#idag',label:'Vidare till Idag →',hint:'Före idag är klart! Gå vidare till idag – eller börja på en ny berättelse.'},
- today:{to:'future',hash:'#efter-idag',label:'Vidare till Efter idag →',hint:'Idag är klart! Gå vidare till efter idag – eller börja på en ny berättelse.'}};
+const NEXT_TARGET={today:{hash:'#idag',sv:'Idag',low:'idag',en:'today'},future:{hash:'#efter-idag',sv:'Efter idag',low:'efter idag',en:'after today'},past:{hash:'#fore-idag',sv:'Före idag',low:'före idag',en:'before today'}};
+const NEXT_ORDER={past:[['today','right'],['future','right']],today:[['future','right'],['past','left']],future:[['today','left'],['past','left']]};
+function mkNext(to,side){const T=NEXT_TARGET[to];return {to,side,hash:T.hash,label:side==='right'?'Vidare till '+T.sv+' →':'← Vidare till '+T.sv,en:'Carry on to '+T.en,low:T.low}}
+function nextsFor(m){
+ if(m==='today')return [['past','left'],['future','right']].filter(([t])=>!stories[t].length).map(x=>mkNext(...x));
+ const hit=(NEXT_ORDER[m]||[]).find(([t])=>!stories[t].length);return hit?[mkNext(...hit)]:[]}
+function nextHint(m,list){return PART_LABEL[m]+' är klart! Gå vidare till '+list.map(n=>n.low).join(' eller ')+' – eller börja på en ny berättelse.'}
 const PAST_SV={vara:'var',jobba:'jobbade',åka:'åkte',äta:'åt',läsa:'läste',träffa:'träffade',köpa:'köpte',laga:'lagade',gå:'gick',ringa:'ringde',fika:'fikade',skriva:'skrev',spela:'spelade',baka:'bakade',besöka:'besökte',hämta:'hämtade',titta:'tittade',lyssna:'lyssnade',träna:'tränade',städa:'städade',handla:'handlade',tvätta:'tvättade',plugga:'pluggade',måla:'målade',simma:'simmade',hjälpa:'hjälpte',leka:'lekte',fixa:'fixade',boka:'bokade',vattna:'vattnade'};
 const INF=Object.fromEntries(Object.entries(PAST_SV).map(([a,b])=>[b,a]));
 const PAST_ACTS=Object.keys(PAST_SV);
 const ADV_PAST='faktiskt|äntligen|tyvärr|verkligen';
 const MODES={
  today:{brand:'Today',h1:'Berätta om idag',title:'Phrase Tree Today – Berätta om idag',starts1:['Idag','Jag'],starts2:['Sedan','Därefter','Efter det','Och till sist'],steps:5},
- past:{brand:'History',h1:'Berätta vad du gjorde',title:'Phrase Tree History – Berätta vad du gjorde',starts1:['Jag','Igår','I förrgår','I helgen','I fredags','I lördags','I söndags','Förra veckan'],starts2:['Jag','Igår','I förrgår','I helgen','I fredags','I lördags','I söndags','Förra veckan'],steps:4},
- future:{brand:'Future',h1:'Berätta vad du ska göra',title:'Phrase Tree Future – Berätta vad du ska göra',starts1:['Jag','Imorgon','I övermorgon','I helgen','På fredag','På lördag','På söndag','Nästa vecka'],starts2:['Jag','Imorgon','I övermorgon','I helgen','På fredag','På lördag','På söndag','Nästa vecka'],steps:5}};
+ past:{brand:'Past',h1:'Berätta om förfluten tid',title:'Phrase Tree Past – Berätta om förfluten tid',starts1:['Jag','Igår','I förrgår','I helgen','I fredags','I lördags','I söndags','Förra veckan'],starts2:['Jag','Igår','I förrgår','I helgen','I fredags','I lördags','I söndags','Förra veckan'],steps:4},
+ future:{brand:'Future',h1:'Berätta om framtiden',title:'Phrase Tree Future – Berätta om framtiden',starts1:['Jag','Imorgon','I övermorgon','I helgen','På fredag','På lördag','På söndag','Nästa vecka'],starts2:['Jag','Imorgon','I övermorgon','I helgen','På fredag','På lördag','På söndag','Nästa vecka'],steps:5}};
 let STARTS1=MODES.today.starts1,STARTS2=MODES.today.starts2;const FIRSTONLY=new Set(['Därefter','Och till sist']);
 const cap=x=>x[0].toUpperCase()+x.slice(1);
 const modeTimes=()=>mode==='today'?times:MODES[mode].starts1.slice(1).map(x=>x.toLowerCase());
@@ -296,7 +306,7 @@ document.addEventListener('focusin',e=>{const el=e.target.closest&&e.target.clos
 document.addEventListener('pointerdown',hideTip);addEventListener('scroll',hideTip,{passive:true});
 
 // ---- English for instructions, buttons and the whole sentence ----
-const HINT_EN={'Välj det första ordet.':'Choose the first word.','Före idag är klart! Gå vidare till idag – eller börja på en ny berättelse.':'Before today is finished! Carry on to today – or start a new story.','Idag är klart! Gå vidare till efter idag – eller börja på en ny berättelse.':'Today is finished! Carry on to after today – or start a new story.','Efter idag är klart! Läs din berättelse här nedanför – eller börja på en ny.':'After today is finished! Read your story below – or start a new one.','Vem handlar det om?':'Who is it about?','Avsluta meningen.':'Finish the sentence.',
+const HINT_EN={'Berättelsen är klar! Läs den här nedanför – eller börja på en ny.':'Your story is finished! Read it below – or start a new one.','Välj det första ordet.':'Choose the first word.','Före idag är klart! Gå vidare till idag – eller börja på en ny berättelse.':'Before today is finished! Carry on to today – or start a new story.','Idag är klart! Gå vidare till efter idag – eller börja på en ny berättelse.':'Today is finished! Carry on to after today – or start a new story.','Efter idag är klart! Läs din berättelse här nedanför – eller börja på en ny.':'After today is finished! Read your story below – or start a new one.','Vem handlar det om?':'Who is it about?','Avsluta meningen.':'Finish the sentence.',
  'Lägg till ett tidsuttryck – om du vill.':'Add a time expression – if you like.','Fortsätt berättelsen – hur ska nästa mening börja?':'Continue the story – how should the next sentence begin?','Berätta om något annat – välj hur nästa mening ska börja.':'Tell about something else – choose how the next sentence should begin.',
  'Berättelsen är klar! Läs den här nedanför – eller börja på en ny.':'The story is finished! Read it below – or start a new one.',
  'Meningen är klar. Prova en annan början!':'The sentence is finished. Try starting it differently!',
@@ -308,6 +318,7 @@ const HINT_EN={'Välj det första ordet.':'Choose the first word.','Före idag �
  'Välj ett hjälpverb. Är det något du måste göra (måste städa) eller planerar att göra (tänker laga mat)?':'Choose an auxiliary verb. Is it something you have to do (måste städa – have to clean) or plan to do (tänker laga mat – intend to cook)?'};
 function hintEN(t){let m;
  if(HINT_EN[t])return HINT_EN[t];
+ if(m=t.match(/^(Före idag|Idag|Efter idag) är klart! Gå vidare till (.+) – eller börja på en ny berättelse\.$/)){const E={'Före idag':'Before today','Idag':'Today','Efter idag':'After today','före idag':'before today','idag':'today','efter idag':'after today'};return E[m[1]]+' is finished! Carry on to '+m[2].split(' eller ').map(x=>E[x]).join(' or ')+' – or start a new story.'}
  if(m=t.match(/^Välj vad som ska hända\. Verbet står i infinitiv med att, eftersom (\S+) redan/))return 'Choose what is going to happen. The verb is in the infinitive with att, because '+m[1]+' already shows tense.';
  if(m=t.match(/^Välj vad som ska hända\. Verbet står i infinitiv, eftersom (\S+) redan/))return 'Choose what is going to happen. The verb is in the infinitive, because '+m[1]+' already shows tense.';
  if(m=t.match(/^Meningen är klar\. ”(.+)” står helst först/))return 'The sentence is finished. “'+m[1]+'” is best placed first – moving it to the end sounds unnatural.';
@@ -317,7 +328,7 @@ function btnEN(t){let m;if(t==='Ja, radera allt')return 'Yes, delete everything'
  return {'+ satsadverbial':'Add a sentence adverbial (e.g. probably, unfortunately)','- satsadverbial':'Remove the sentence adverbial','Nästa mening':'Add this sentence to your story and start the next one',
   'Avsluta berättelsen':'Add this sentence and finish your story','Avsluta här':'Add this sentence and finish this part of the story here','Börja om':'Start this sentence again','Tillbaka':'Go back one step','Visa tio till →':'Show ten more','← Visa de första tio':'Show the first ten',
   'Utan tidsuttryck →':'Carry on without a time expression','Avbryt':'Cancel','Jag förstår':'I understand','Ett litet tips':'A little tip','Vidare till Idag →':'Carry on to today','Vidare till Efter idag →':'Carry on to after today','Byt ordföljd':'Change the word order','Kopiera berättelsen':'Copy the story, e.g. to paste into an email','Kopierad ✓':'Copied','Ny berättelse':'Start a new story','Ångra senaste meningen':'Take back the last sentence so you can change it','Ja, börja på en ny':'Yes, start a new story',
-  'Berätta om idag':'Talk about today','Min berättelse':'My story','Berätta vad du gjorde':'Tell what you did','Berätta vad du ska göra':'Tell what you are going to do','Phrase Tree Future':'A Swedish sentence builder for talking about what you are going to do','Phrase Tree History':'A Swedish sentence builder for talking about what you did','Phrase Tree Today':'A Swedish sentence builder for talking about your day'}[t]||''}
+  'Berätta om idag':'Talk about today','Min berättelse':'My story','Berätta om förfluten tid':'Tell about the past','Berätta om framtiden':'Tell about the future','Phrase Tree Future':'A Swedish sentence builder for talking about your past, today and future','Phrase Tree Past':'A Swedish sentence builder for talking about your past, today and future','Phrase Tree Today':'A Swedish sentence builder for talking about your past, today and future'}[t]||''}
 // Whole-sentence translation
 const PLURAL=new Set(['vi','mina barn','mina föräldrar','mina vänner','mina grannar']);
 const AUX={ska:{type:'be'},kommer:{type:'will'},bör:{type:'modal',w:'should'},tänker:{type:'lex',w:['intend to','intends to']},måste:{type:'lex',w:['have to','has to']},behöver:{type:'lex',w:['need to','needs to']}};
@@ -381,7 +392,7 @@ function infoIcon(x){const i=document.createElement('span');i.className='info';i
 function refreshEN(){
  for(const el of [...document.querySelectorAll('#finish button,#back,#reset,#more,#copystory,#newstory,#undostory,#modal button,#advbar .cancel,h1,#story h2,.brand')]){const t=el.textContent.trim(),x=btnEN(t);if(x)el.dataset.en=x;else delete el.dataset.en}
  const h=$('hint');if(!h.querySelector('.info')){const x=hintEN(h.textContent.trim());if(x)h.append('\u00a0',infoIcon(x))}
- for(const [id,x] of [['storynote','Your story is saved in this browser until you start a new one.'],['modaltext',$('modaltext').dataset.translation||'Do you really want to start a new story? The one you have written will be deleted.']]){const el=$(id);if(el&&!el.querySelector('.info'))el.append('\u00a0',infoIcon(x))}
+ for(const [id,x] of [['storynote','Your story is saved in this browser until you start a new one.'],['modaltext',$('modaltext').dataset.translation||'Do you really want to start a new story? The one you have written will be deleted.']]){const el=$(id);if(el&&!el.querySelector('.info')&&!el.dataset.noinfo)el.append('\u00a0',infoIcon(x))}
  const tr=$('translation');if(tr){const done=tree.classList.contains('done')&&!picking;tr.hidden=!done;const s=done?sentenceEN():'';if(tr.dataset.s!==s){tr.dataset.s=s;tr.textContent=s}}}
 let enQueued=false;new MutationObserver(()=>{if(enQueued)return;enQueued=true;queueMicrotask(()=>{enQueued=false;refreshEN()})}).observe(document.body,{childList:true,subtree:true,characterData:true});
 
@@ -392,7 +403,7 @@ function setHint(t){const el=$('hint');el.classList.toggle('lesson',t[0]==='@');
  if(t==='@PAST'){el.innerHTML='<b>Välj vad som hände.</b> Verbet står i preteritum – och alltid på plats 2.';return}
  el.textContent=t}
 function node(p){
- if(!p.length&&storyDone){const nx=NEXT_MODE[mode];return nx?[nx.hint,['Ny berättelse',nx.label]]:[mode==='future'?'Efter idag är klart! Läs din berättelse här nedanför – eller börja på en ny.':'Berättelsen är klar! Läs den här nedanför – eller börja på en ny.',['Ny berättelse']]}
+ if(!p.length&&storyDone){const nl=nextsFor(mode);return nl.length?[nextHint(mode,nl),['Ny berättelse',...nl.map(n=>n.label)]]:['Berättelsen är klar! Läs den här nedanför – eller börja på en ny.',['Ny berättelse']]}
  if(!p.length)return story.length?[mode==='today'?'Fortsätt berättelsen – hur ska nästa mening börja?':'Berätta om något annat – välj hur nästa mening ska börja.',STARTS2]:['Välj det första ordet.',STARTS1];
  if(mode==='past'){
   if(p.length===1)return ['@PAST',PAST_ACTS.map(a=>PAST_SV[a])];
@@ -548,8 +559,8 @@ function show(delay=false,focus=false,still=false){
  options.slice(page*10,page*10+10).forEach((label,i)=>{
  let b=document.createElement('button');b.className='bubble in';b.style.setProperty('--d',(i>>1)*55+(i%2)*25+'ms');b.textContent=label;b.dataset.en=en(label);
  if(!path.length&&label===suggestedStart(mode))b.classList.add('suggest');
- const nx=storyDone&&!path.length&&NEXT_MODE[mode]&&label===NEXT_MODE[mode].label?NEXT_MODE[mode]:null;
- if(nx){b.classList.add('next');b.dataset.en=MODES[nx.to]?'Carry on to '+(nx.to==='today'?'today':'after today'):'After today – coming soon!'}
+ const nx=storyDone&&!path.length?nextsFor(mode).find(n=>n.label===label)||null:null;
+ if(nx){b.classList.add('next');if(nx.side==='left')b.classList.add('left');b.dataset.en=nx.en}
  const locked=(label==='Och till sist'&&story.length<2)||(nx&&!MODES[nx.to]);if(locked&&!nx){b.classList.add('locked');b.setAttribute('aria-disabled','true');b.dataset.en='This option (meaning “And finally”) becomes available from the third sentence – a story needs a middle before it can end.'}
  if(nx&&locked){b.classList.add('locked');b.setAttribute('aria-disabled','true')}
  b.onclick=()=>{if(locked)return;if(nx){setMode(nx.to);history.replaceState(null,'',nx.hash);scrollTo({top:0,behavior:calm()?'auto':'smooth'});return}if(storyDone&&!path.length){$('newstory').click();return}pages.push(page);page=0;path.push(label);swapped=false;adverb=null;picking=false;show(true,true)};
@@ -591,14 +602,16 @@ const modal=$('modal'),defaultQuestion=$('modaltext').textContent;
 let pendingAction=null;
 function confirmStoryAction(trigger,target){
  const all=target==='all',restart=target==='new',q=$('modaltext');
- pendingAction={trigger,target};
+ pendingAction={trigger,target};delete q.dataset.noinfo;
  q.textContent=restart?defaultQuestion:all?'Vill du radera hela berättelsen? Alla tre delar och eventuell pågående mening försvinner.':'Vill du radera delberättelsen ”'+PART_LABEL[target]+'”? Övriga delar finns kvar.'+(target===mode&&path.length?' Den pågående meningen försvinner också.':'');
  q.dataset.translation=restart?'':all?'Delete the entire story? All three parts and any unfinished sentence will be lost.':'Delete only the '+MODES[target].brand+' part? The other parts will be kept.'+(target===mode&&path.length?' Your unfinished sentence will also be lost.':'');
- $('modalyes').textContent=restart?'Ja, börja på en ny':all?'Ja, radera allt':'Ja, radera delen';
+ $('modalyes').textContent=restart?'Ja, börja på en ny':all?'Ja, radera allt':'Ja, radera delen';$('modalyes').hidden=false;$('modalno').textContent='Avbryt';
+ if(all){q.textContent='Do you want to delete the whole story? All three parts and any unfinished sentence will be lost.';q.dataset.noinfo='1';$('modalyes').textContent='Yes, delete everything';$('modalno').textContent='Cancel'}
  modal.hidden=false;$('modalno').focus()
 }
+function nothingToDelete(trigger){const q=$('modaltext');pendingAction={trigger,target:null};q.textContent='There is nothing to delete yet.';q.dataset.translation='';q.dataset.noinfo='1';$('modalyes').hidden=true;$('modalno').textContent='Understood';modal.hidden=false;$('modalno').focus()}
 function cancelStoryAction(){modal.hidden=true;pendingAction?.trigger.focus();pendingAction=null}
-$('deleteall').onclick=()=>confirmStoryAction($('deleteall'),'all');
+$('deleteall').onclick=()=>{if(!PART_ORDER.some(m=>stories[m].length)&&!path.length)return nothingToDelete($('deleteall'));confirmStoryAction($('deleteall'),'all')};
 $('newstory').onclick=()=>{if(!PART_ORDER.some(m=>stories[m].length))return newStory();confirmStoryAction($('newstory'),'new')};
 $('modalno').onclick=cancelStoryAction;
 $('modalyes').onclick=()=>{
@@ -643,7 +656,7 @@ function fillWelcome(){
  // a short story: three sentences before today + three sentences today (sentence 2 has three openers, sentence 3 four)
  const lg=Math.log10(past1)+Math.log10(pastC(4))+Math.log10(pastC(4))+Math.log10(today1)+Math.log10(todayC(3))+Math.log10(todayC(4))+Math.log10((todayN*7+Object.keys(activity).filter(a=>a!=='vara').reduce((n,a)=>n+endingsFor(['Jag'],a).length*8,0))*verbs.length)+2*Math.log10(todayN*verbs.length*4);
  const digits=Math.floor(lg)+1,acts=PAST_ACTS.length,ends=PAST_ACTS.reduce((s,a)=>s+split(activity[a]).length,0);
- $('wtext').innerHTML='Build a little story in Swedish – one choice at a time. Tell what you did <strong>before today</strong>, what you are going to do <strong>today</strong>, what you are going to do <strong>after today</strong> – or all three. You decide which parts your story includes: History on its own works just as well as the whole journey from yesterday to tomorrow. With '+acts+' verbs, '+ends+' endings and '+people.length+' people, even a short story with three sentences about each part can be told in <strong>a number of ways with '+digits+' digits</strong> – far more than all the grains of sand on Earth. And that is before you add sentence adverbials or change the word order.';
+ $('wtext').innerHTML='Build a little story in Swedish – one choice at a time. Tell what you did <strong>before today</strong>, what you are going to do <strong>today</strong>, what you are going to do <strong>after today</strong> – or all three. You decide which parts your story includes: Past on its own works just as well as the whole journey from yesterday to tomorrow. With '+acts+' verbs, '+ends+' endings and '+people.length+' people, even a short story with three sentences about each part can be told in <strong>a number of ways with '+digits+' digits</strong> – far more than all the grains of sand on Earth. And that is before you add sentence adverbials or change the word order.';
 }
 let wTimer;function openWelcome(ms){clearTimeout(wTimer);wTimer=setTimeout(()=>{if(!$('nomobile').hidden)return;fillWelcome();const w=$('welcome');w.hidden=false;w.querySelector('.box').focus({preventScroll:true})},ms)}
 const todayTip=$('tiptext').innerHTML;
