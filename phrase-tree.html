@@ -48,7 +48,7 @@ footer{padding:16px 3px;position:relative}#progress{display:flex;gap:6px;align-i
 #modal,#nomobile{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:#163f3966;backdrop-filter:blur(2px);padding:20px}#modal[hidden],#nomobile[hidden]{display:none}
 #modal .box,#nomobile .box{background:#fffef9;border-radius:22px;padding:28px 30px;max-width:460px;box-shadow:0 20px 60px #0003;text-align:center}
 #modaltext{margin:0 0 20px;font-size:18px;line-height:1.45;color:#163f39}#modal .row2{display:flex;gap:12px;justify-content:center}
-#nomobile{background:#faf8f0;z-index:60}#nomobile h2{margin:0 0 10px;font:400 30px/1.2 Georgia,serif;color:#104c41}#nomobile p{margin:0;font-size:17px;line-height:1.5;color:#163f39}
+#nomobile{background:#faf8f0;z-index:60}#nomobile h2{margin:0 0 10px;font:400 28px/1.2 Georgia,serif;color:#104c41;text-wrap:balance}#nomobile .nm-icon{display:block;width:84px;height:63px;margin:0 auto 16px}#nomobile p{margin:0;font-size:17px;line-height:1.5;color:#163f39}
 #welcome,#tipmodal,#pointmodal{position:fixed;inset:0;z-index:45;display:grid;place-items:center;background:#163f3966;backdrop-filter:blur(3px);padding:20px;animation:wfade .4s ease-out}#welcome[hidden],#tipmodal[hidden],#pointmodal[hidden]{display:none}
 #welcome .box,#tipmodal .box,#pointmodal .box{outline:none;position:relative;background:#fffef9;border-radius:26px;padding:40px 50px 34px;max-width:680px;box-shadow:0 24px 70px #0004;text-align:center;animation:wpop .5s cubic-bezier(.2,.8,.25,1)}
 #welcome h2,#tipmodal h2,#pointmodal h2{margin:0 0 14px;font:400 34px/1.15 Georgia,serif;color:#104c41;letter-spacing:-.02em}#wtext{text-wrap:balance;margin:0 0 14px;font-size:18px;line-height:1.55;color:#163f39}#wtext strong{color:#aa4527}
@@ -100,6 +100,7 @@ header .when{flex:1;justify-content:flex-end}.when a[data-mode=past]{margin-left
 #tree.start.duo #choices{display:block;position:absolute;inset:0;padding:0;gap:0}
 #tree.start.duo .bubble{position:absolute;margin:0;width:clamp(150px,19vw,240px);left:calc(var(--x) - clamp(75px,9.5vw,120px));top:calc(var(--y) - 40px)}
 #tree.start.duo .bubble:nth-child(1){--x:35%;--y:26%}#tree.start.duo .bubble:nth-child(2){--x:65%;--y:26%}
+@media (pointer:coarse) and (hover:none),(max-device-width:699px){#nomobile[hidden]{display:grid}}
 /* 8 starts as a tree crown around the bud */
 #tree.start #paths{z-index:-3}
 #tree.start.four.eight #choices{display:block;position:absolute;inset:0;padding:0;gap:0}
@@ -156,7 +157,7 @@ header .when{flex:1;justify-content:flex-end}.when a[data-mode=past]{margin-left
 <p class="psub">All of this helps you see how Swedish works in real communication, with plenty of support while you learn.</p>
 <p class="pmain"><b>Most important of all:</b> you get a starter kit in what you might call <strong>Survival Swedish</strong>. Much of everyday conversation is about what we did, what we are doing today and what we are going to do tomorrow. Being able to talk about this – and to understand when others do – takes you a very long way. If you can do this, you already know a lot.</p>
 <button class="pill primary" id="pointok">Got it</button></div></div>
-<div id="nomobile" hidden><div class="box"><h2>Please use a computer</h2><p>This page is not designed for mobile phones or tablets. Please open it on a computer with a larger screen and a mouse.</p></div></div>
+<div id="nomobile" hidden><div class="box"><svg class="nm-icon" viewBox="0 0 64 48" aria-hidden="true"><rect x="10" y="5" width="44" height="29" rx="3" fill="#d4ede0" stroke="#104c41" stroke-width="3"/><path d="M3 39h58l-3 5H6z" fill="#104c41"/><path d="M27 17l5 5 8-9" fill="none" stroke="#aa4527" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><h2>This page is not made for phones or tablets</h2><p>Phrase Tree needs a bigger screen and a mouse. Please open it on a computer instead.</p></div></div>
 <script>
 const split=x=>x.split('|');
 const people=split('jag|min mamma|min granne|vi|min chef|min son|min pappa|min syster|min bror|min kompis|min dotter|mina barn|min mormor|min morfar|min kusin|min kollega|min partner|mina föräldrar|mina vänner|mina grannar');
@@ -614,7 +615,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden){canc
 $('undostory').onclick=()=>{if(!story.length)return;const last=story.pop();storyDone=false;save();
  path=[...last.p];pages=path.map(()=>0);page=0;swapped=!!last.s;adverb=last.a||null;picking=false;renderStory();show();
  scrollTo({top:0,behavior:calm()?'auto':'smooth'})};
-if(matchMedia('(pointer: coarse)').matches&&!matchMedia('(any-pointer: fine)').matches||Math.min(screen.width,screen.height)<700)$('nomobile').hidden=false;
+{const ua=navigator.userAgent;if(matchMedia('(pointer: coarse)').matches&&!matchMedia('(any-pointer: fine)').matches||Math.min(screen.width,screen.height)<700||/Android|iPhone|iPad|iPod|Mobile|Tablet|Silk|Kindle/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1))$('nomobile').hidden=false}
 $('advbtn').onclick=()=>adverb?removeAdv():startPick();
 $('flip').onclick=swapWords;
 function suggestedStart(m){
