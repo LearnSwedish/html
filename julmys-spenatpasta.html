@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Julmys hos Johan – 20 personer</title>
+  <style>
+    :root {
+      --bg: #f6f3ee;
+      --card: #ffffff;
+      --ink: #1e2226;
+      --muted: #5c646d;
+      --accent: #8f2d22;
+      --accent-soft: #f7eae8;
+      --border: #e3ddd4;
+      --done: #8a929a;
+      --ok: #256d49;
+      --ok-soft: #e7f4ed;
+      --shadow: 0 2px 10px rgba(20, 24, 28, 0.06);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #131517;
+        --card: #1c2024;
+        --ink: #eef1f4;
+        --muted: #9aa3ad;
+        --accent: #d85a4a;
+        --accent-soft: #2e1d1b;
+        --border: #2c3238;
+        --done: #66707a;
+        --ok: #57b887;
+        --ok-soft: #172d23;
+        --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+      }
+    }
+
+    html[data-theme="light"] {
+      --bg: #f6f3ee;
+      --card: #ffffff;
+      --ink: #1e2226;
+      --muted: #5c646d;
+      --accent: #8f2d22;
+      --accent-soft: #f7eae8;
+      --border: #e3ddd4;
+      --done: #8a929a;
+      --ok: #256d49;
+      --ok-soft: #e7f4ed;
+      --shadow: 0 2px 10px rgba(20, 24, 28, 0.06);
+    }
+
+    html[data-theme="dark"] {
+      --bg: #131517;
+      --card: #1c2024;
+      --ink: #eef1f4;
+      --muted: #9aa3ad;
+      --accent: #d85a4a;
+      --accent-soft: #2e1d1b;
+      --border: #2c3238;
+      --done: #66707a;
+      --ok: #57b887;
+      --ok-soft: #172d23;
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.45;
+      padding-bottom: 88px;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .header-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      letter-spacing: -0.01em;
+    }
+
+    .meta {
+      font-size: 0.85rem;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .progress-wrap {
+      max-width: 720px;
+      margin: 10px auto 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .bar {
+      flex: 1;
+      height: 8px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar > i {
+      display: block;
+      height: 100%;
+      width: 0%;
+      background: var(--ok);
+      transition: width 0.2s ease;
+    }
+
+    nav {
+      position: sticky;
+      top: 79px;
+      z-index: 15;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 12px;
+    }
+
+    .tabs {
+      max-width: 720px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .tab {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 9px 6px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab[aria-selected="true"] {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 14px 12px 0;
+    }
+
+    section.panel {
+      display: none;
+    }
+
+    section.panel.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 0.98rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+    }
+
+    .count-pill {
+      font-size: 0.78rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .check-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .check-item {
+      border-top: 1px solid var(--border);
+    }
+
+    .check-item:first-child {
+      border-top: 0;
+    }
+
+    .check-label {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 4px;
+      min-height: 48px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .check-label input[type="checkbox"] {
+      appearance: none;
+      -webkit-appearance: none;
+      flex: 0 0 24px;
+      width: 24px;
+      height: 24px;
+      border: 2px solid var(--muted);
+      border-radius: 7px;
+      background: transparent;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .check-label input[type="checkbox"]:checked {
+      background: var(--ok);
+      border-color: var(--ok);
+    }
+
+    .check-label input[type="checkbox"]:checked::after {
+      content: "✓";
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .check-label input[type="checkbox"]:checked + span {
+      text-decoration: line-through;
+      color: var(--done);
+    }
+
+    .step {
+      padding: 12px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .step:first-child {
+      padding-top: 0;
+      border-top: 0;
+    }
+
+    .step h3 {
+      margin: 0 0 6px;
+      font-size: 1rem;
+    }
+
+    .step p {
+      margin: 0 0 7px;
+      font-size: 0.94rem;
+    }
+
+    .step p:last-child {
+      margin-bottom: 0;
+    }
+    .step ol {
+      margin: 6px 0 0;
+      padding-left: 20px;
+    }
+
+    .step li {
+      margin-bottom: 6px;
+      font-size: 0.94rem;
+    }
+
+    .step li:last-child {
+      margin-bottom: 0;
+    }
+
+
+    .note-banner {
+      font-size: 0.84rem;
+      color: var(--muted);
+      background: var(--accent-soft);
+      border-radius: 10px;
+      padding: 9px 12px;
+      margin-bottom: 12px;
+    }
+
+    .dock {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+    }
+
+    .dock-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      gap: 8px;
+    }
+
+    button.action {
+      flex: 1;
+      min-height: 44px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button.action.danger {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 78px;
+      transform: translateX(-50%) translateY(12px);
+      background: var(--ink);
+      color: var(--bg);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 40;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <h1>Julmys hos Johan</h1>
+      <span class="meta">20 personer</span>
+    </div>
+    <div class="progress-wrap">
+      <div class="bar"><i id="progressBar"></i></div>
+      <span id="progressText">0 / 0 avbockat</span>
+    </div>
+  </header>
+
+  <nav aria-label="Sektioner">
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" aria-selected="true" data-tab="shop">Inköp</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="plan">Tidsplan</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="cook">Gör så här</button>
+    </div>
+  </nav>
+
+  <main>
+    <section id="panel-shop" class="panel active" role="tabpanel">
+      <div class="note-banner">Bockarna sparas automatiskt i webbläsaren.</div>
+
+      <div class="card" data-group="grill">
+        <div class="card-head">
+          <h2>Grillen – korv och ćevapi</h2>
+          <span class="count-pill" data-pill="grill">0/0</span>
+        </div>
+        <ul class="check-list">
+          <li class="check-item"><label class="check-label"><input type="checkbox" data-id="g1" /><span>10–12 grillkorvar eller salsiccia</span></label></li>
+          <li class="check-item"><label class="check-label"><input type="checkbox" data-id="g2" /><span>800 g nötfärs</span></label></li>
+          <li class="check-item"><label class="check-label"><input type="checkbox" data-id="g3" /><span>400 g fläskfärs</span></label></li>
+          <li class="check-item"><label class="check-label"><input type="checkbox" data-id="g4" /><span>18 g salt</span></label></li>
+          <li class="check-item"><label class="check-label"><input type="checkbox" data-id="g5" /><span>Svartpeppar</span></label></li>
+          <li class="check-item"><label class="check-label"><input type="checkbox" data-id="g6" /><span>2 vitlöksklyftor</span></label></li>
+          <li class="check-item"><label class="check-label"><input type="checkbox" data-id="g7" /><span>¾ tsk bikarbonat</span></label></li>
+          <li class="check-item"><label class="check-label"><input type="checkbox" data-id="g8" /><span>1 dl kolsyrat mineralvatten</span></label></li>
+          <li class="check-item"><label class="check-label"><input type="checkbox" data-id="g9" /><span>2 burkar ajvar</span></label></li>
+          <li class="check-item"><label class="check-label"><input type="checkbox" data-id="g10" /><span>3 gula lökar</span></label></li>
+          <li class="check-item"><label class="check-label"><input type="checkbox" data-id="g11" /><span>500 g turkisk yoghurt eller kajmak</span></label></li>
+          <li class="check-item"><label class="check-label"><input type="checkbox" data-id="g12" /><span>Eventuellt lepinja eller pitabröd</span></label></li>
+          <li class="check-item"><label class="check-label"><input type="checkbox" data-id="g13" /><span>Grillkol eller briketter</span></label></li>
+          <li class="check-item"><label class="check-label"><input type="checkbox" data-id="g14" /><span>Tändkuber</span></label></li>
+          <li class="check-item"><label class="check-label"><input type="checkbox" data-id="g15" /><span>Servetter</span></label></li>
+        </ul>
+      </div>
+
+      <div class="card" data-group="pasta">
+        <div class="card-head">
+          <h2>Pastan</h2>
+          <span class="count-pill" data-pill="pasta">0/0</span>
+        </div>
+        <ul class="check-list">
+          <li class="check-item"><label class="check-label"><input type="checkbox" data-id="p1" /><span>2 kg rigatoni</span></label></li>
+          <li class="check-item"><label class="check-label"><input type="checkbox" data-id="p2" /><span>1,5 liter vispgrädde</span></label></li>
+          <li class="check-item"><label class="check-label"><input type="checkbox" data-id="p3" /><span>500 g ädelost</span></label></li>
+          <li class="check-item"><label class="check-label"><input type="checkbox" data-id="p4" /><span>250 g parmesan</span></label></li>
+          <li class="check-item"><label class="check-label"><input type="checkbox" data-id="p5" /><span>800 g fryst bladspenat</span></label></li>
+          <li class="check-item"><label class="check-label"><input type="checkbox" data-id="p6" /><span>120 g pinjenötter</span></label></li>
+          <li class="check-item"><label class="check-label"><input type="checkbox" data-id="p7" /><span>2 grönsaksbuljongtärningar</span></label></li>
+          <li class="check-item"><label class="check-label"><input type="checkbox" data-id="p8" /><span>2 citroner</span></label></li>
+          <li class="check-item"><label class="check-label"><input type="checkbox" data-id="p9" /><span>Svartpeppar</span></label></li>
+          <li class="check-item"><label class="check-label"><input type="checkbox" data-id="p10" /><span>Salt</span></label></li>
+          <li class="check-item"><label class="check-label"><input type="checkbox" data-id="p11" /><span>Olivolja eller smör</span></label></li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="panel-plan" class="panel" role="tabpanel">
+      <div class="card" data-group="t1">
+        <div class="card-head">
+          <h2>Dagen före</h2>
+          <span class="count-pill" data-pill="t1">0/0</span>
+        </div>
+        <ul class="check-list">
+          <li class="check-item"><label class="check-label"><input type="checkbox" data-id="t1_1" /><span>Handla</span></label></li>
+          <li class="check-item"><label class="check-label"><input type="checkbox" data-id="t1_2" /><span>Gör ćevapismeten</span></label></li>
+          <li class="check-item"><label class="check-label"><input type="checkbox" data-id="t1_3" /><span>Rosta pinjenötterna</span></label></li>
+          <li class="check-item"><label class="check-label"><input type="checkbox" data-id="t1_4" /><span>Riv parmesan</span></label></li>
+        </ul>
+      </div>
+
+      <div class="card" data-group="t2">
+        <div class="card-head">
+          <h2>Några timmar före</h2>
+          <span class="count-pill" data-pill="t2">0/0</span>
+        </div>
+        <ul class="check-list">
+          <li class="check-item"><label class="check-label"><input type="checkbox" data-id="t2_1" /><span>Forma ćevapi</span></label></li>
+          <li class="check-item"><label class="check-label"><input type="checkbox" data-id="t2_2" /><span>Gör pastasåsen</span></label></li>
+          <li class="check-item"><label class="check-label"><input type="checkbox" data-id="t2_3" /><span>Hacka lök</span></label></li>
+          <li class="check-item"><label class="check-label"><input type="checkbox" data-id="t2_4" /><span>Ställ fram grilltillbehör</span></label></li>
+        </ul>
+      </div>
+
+      <div class="card" data-group="t3">
+        <div class="card-head">
+          <h2>När gästerna kommer</h2>
+          <span class="count-pill" data-pill="t3">0/0</span>
+        </div>
+        <ul class="check-list">
+          <li class="check-item"><label class="check-label"><input type="checkbox" data-id="t3_1" /><span>Grilla korv och ćevapi</span></label></li>
+          <li class="check-item"><label class="check-label"><input type="checkbox" data-id="t3_2" /><span>Servera med tillbehör</span></label></li>
+        </ul>
+      </div>
+
+      <div class="card" data-group="t4">
+        <div class="card-head">
+          <h2>Inför middagen</h2>
+          <span class="count-pill" data-pill="t4">0/0</span>
+        </div>
+        <ul class="check-list">
+          <li class="check-item"><label class="check-label"><input type="checkbox" data-id="t4_1" /><span>Koka rigatoni</span></label></li>
+          <li class="check-item"><label class="check-label"><input type="checkbox" data-id="t4_2" /><span>Värm såsen</span></label></li>
+          <li class="check-item"><label class="check-label"><input type="checkbox" data-id="t4_3" /><span>Blanda och toppa pastan</span></label></li>
+          <li class="check-item"><label class="check-label"><input type="checkbox" data-id="t4_4" /><span>Servera</span></label></li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="panel-cook" class="panel" role="tabpanel">
+      <div class="card">
+        <div class="step">
+          <h3>Ćevapi – dagen före</h3>
+          <ol>
+            <li>Blanda nötfärs och fläskfärs med salt, svartpeppar och pressad vitlök.</li>
+            <li>Rör ut bikarbonat i mineralvattnet och tillsätt.</li>
+            <li>Arbeta smeten ordentligt i 8–10 minuter tills den är seg och klibbig.</li>
+            <li>Täck över och kyl över natten.</li>
+          </ol>
+        </div>
+        <div class="step">
+          <h3>Forma ćevapi</h3>
+          <ol>
+            <li>Forma cirka 40 små rullar, 6–7 cm långa. Fukta händerna med vatten så går det lättare.</li>
+            <li>Förvara i kylskåp fram till grillningen.</li>
+          </ol>
+        </div>
+        <div class="step">
+          <h3>Förbered grilltillbehör</h3>
+          <ol>
+            <li>Finhacka gul lök.</li>
+            <li>Lägg upp ajvar och kajmak eller yoghurt i skålar.</li>
+            <li>Förbered korven och eventuellt bröd.</li>
+          </ol>
+        </div>
+        <div class="step">
+          <h3>Förbered pastasåsen</h3>
+          <ol>
+            <li>Tina spenaten och krama ur vattnet.</li>
+            <li>Riv parmesanen och smula ädelosten.</li>
+            <li>Rosta pinjenötterna gyllene i torr stekpanna. Lägg undan.</li>
+            <li>Värm grädden försiktigt i en stor kastrull.</li>
+            <li>Tillsätt ädelosten och låt smälta på låg värme.</li>
+            <li>Tillsätt spenaten.</li>
+            <li>Rör ner parmesanen utan att såsen kokar kraftigt.</li>
+            <li>Tillsätt lite grönsaksbuljong i taget och smaka av. Ostarna är redan salta.</li>
+            <li>Krydda med svartpeppar och lite finrivet citronskal. Tillsätt eventuellt några droppar citronsaft.</li>
+            <li>Låt svalna och förvara kallt om såsen görs i förväg.</li>
+          </ol>
+        </div>
+        <div class="step">
+          <h3>Grilla när gästerna kommer</h3>
+          <ol>
+            <li>Tänd grillen i god tid.</li>
+            <li>Grilla korv och ćevapi över varm glöd.</li>
+            <li>Vänd ćevapin regelbundet tills de har fin grillyta och når minst 70 °C i mitten.</li>
+            <li>Servera med ajvar, hackad lök och kajmak eller yoghurt. Erbjud eventuellt lite bröd.</li>
+          </ol>
+        </div>
+        <div class="step">
+          <h3>Pastan – strax före middagen</h3>
+          <ol>
+            <li>Koka rigatonin al dente i saltat vatten, gärna i två stora kastruller.</li>
+            <li>Spara några deciliter pastavatten.</li>
+            <li>Värm såsen försiktigt.</li>
+            <li>Blanda pasta och sås. Späd med pastavatten tills såsen är blank och krämig.</li>
+            <li>Lägg upp i stora serveringsfat.</li>
+            <li>Strö över rostade pinjenötter, extra parmesan och nymalen svartpeppar.</li>
+            <li>Servera direkt med gibanica.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="dock">
+    <div class="dock-inner">
+      <button class="action" id="themeBtn" type="button">Tema</button>
+      <button class="action" id="resetTabBtn" type="button">Återställ flik</button>
+      <button class="action danger" id="resetAllBtn" type="button">Återställ allt</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const STORAGE_KEY = "julmys_johan_2026_checks_v1";
+    const THEME_KEY = "julmys_johan_2026_theme_v1";
+    const TAB_KEY = "julmys_johan_2026_tab_v1";
+
+    const checkboxes = [...document.querySelectorAll('input[type="checkbox"][data-id]')];
+    const tabs = [...document.querySelectorAll(".tab")];
+    const panels = {
+      shop: document.getElementById("panel-shop"),
+      plan: document.getElementById("panel-plan"),
+      cook: document.getElementById("panel-cook")
+    };
+    const progressBar = document.getElementById("progressBar");
+    const progressText = document.getElementById("progressText");
+    const toast = document.getElementById("toast");
+
+    let activeTab = localStorage.getItem(TAB_KEY) || "shop";
+    if (!panels[activeTab]) activeTab = "shop";
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toast.classList.remove("show"), 1700);
+    }
+
+    function loadChecks() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+      } catch {
+        return {};
+      }
+    }
+
+    function saveChecks() {
+      const state = {};
+      for (const cb of checkboxes) {
+        if (cb.checked) state[cb.dataset.id] = true;
+      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateCounts();
+    }
+
+    function updateCounts() {
+      let total = checkboxes.length;
+      let done = checkboxes.filter((cb) => cb.checked).length;
+      progressText.textContent = `${done} / ${total} avbockat`;
+      progressBar.style.width = total ? `${(done / total) * 100}%` : "0%";
+
+      document.querySelectorAll(".card[data-group]").forEach((card) => {
+        const group = card.dataset.group;
+        const boxes = [...card.querySelectorAll('input[type="checkbox"]')];
+        const checked = boxes.filter((b) => b.checked).length;
+        const pill = document.querySelector(`[data-pill="${group}"]`);
+        if (pill) pill.textContent = `${checked}/${boxes.length}`;
+      });
+    }
+
+    function setTab(name) {
+      activeTab = panels[name] ? name : "shop";
+      localStorage.setItem(TAB_KEY, activeTab);
+      tabs.forEach((t) => t.setAttribute("aria-selected", String(t.dataset.tab === activeTab)));
+      Object.entries(panels).forEach(([k, el]) => el.classList.toggle("active", k === activeTab));
+      document.getElementById("resetTabBtn").disabled = activeTab === "cook";
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+
+    const saved = loadChecks();
+    for (const cb of checkboxes) {
+      cb.checked = Boolean(saved[cb.dataset.id]);
+      cb.addEventListener("change", saveChecks);
+    }
+
+    tabs.forEach((tab) => tab.addEventListener("click", () => setTab(tab.dataset.tab)));
+
+    document.getElementById("resetTabBtn").addEventListener("click", () => {
+      const panel = panels[activeTab];
+      if (!panel) return;
+      panel.querySelectorAll('input[type="checkbox"]').forEach((cb) => { cb.checked = false; });
+      saveChecks();
+      showToast("Fliken återställd");
+    });
+
+    document.getElementById("resetAllBtn").addEventListener("click", () => {
+      if (!confirm("Återställa alla kryssrutor?")) return;
+      checkboxes.forEach((cb) => { cb.checked = false; });
+      localStorage.removeItem(STORAGE_KEY);
+      updateCounts();
+      showToast("Allt återställt");
+    });
+
+    const savedTheme = localStorage.getItem(THEME_KEY);
+    if (savedTheme) document.documentElement.dataset.theme = savedTheme;
+
+    document.getElementById("themeBtn").addEventListener("click", () => {
+      const cur = document.documentElement.dataset.theme || "";
+      const next = cur === "dark" ? "light" : cur === "light" ? "" : "dark";
+      if (next) {
+        document.documentElement.dataset.theme = next;
+        localStorage.setItem(THEME_KEY, next);
+        showToast(next === "dark" ? "Mörkt läge" : "Ljust läge");
+      } else {
+        delete document.documentElement.dataset.theme;
+        localStorage.removeItem(THEME_KEY);
+        showToast("Systemtema");
+      }
+    });
+
+    setTab(activeTab);
+    updateCounts();
+  </script>
+</body>
+</html>
