@@ -686,18 +686,24 @@ let di=0,bi=0,fb=null,tr=false,first=0,missed=false,finished=false;
 const L=()=>T[lang()];
 const feat=o=>({g:o.startsWith('den ')?'en':o.startsWith('det ')?'ett':'pl',near:o.endsWith('här')});
 function showRing(k){
- if(!k){ring.classList.remove('on');return}
- const[a,b,c,d]=OBJ[k];Object.assign(ring.style,{left:pc(a,W),top:pc(b,H),width:pc(c,W),height:pc(d,H)});
+ if(!k){ring.dataset.k='';ring.classList.remove('on');return}
+ if(ring.dataset.k===k)return;
+ ring.dataset.k=k;
+ const[a,b,c,d]=OBJ[k];
+ Object.assign(ring.style,{left:pc(a,W),top:pc(b,H),width:pc(c,W),height:pc(d,H)});
  ring.classList.remove('on');void ring.offsetWidth;ring.classList.add('on');
 }
 function render(focus){
  const t=L();
  if(finished){
+  ring.dataset.k='';ring.classList.remove('on');
   panel.innerHTML=`<p class="ex-num">${t.fin}</p><p>${t.score(first,total)}</p><button class="next" id="ex-again">${t.again}</button>`;
-  document.getElementById('ex-again').onclick=()=>{di=0;bi=0;fb=null;first=0;missed=false;finished=false;showRing(null);render(true)};
+  document.getElementById('ex-again').onclick=()=>{di=0;bi=0;fb=null;first=0;missed=false;finished=false;render(true)};
   return;
  }
- const d=D[di];let k=0,html='';
+ const d=D[di];
+ showRing(bi<d.b.length?d.b[bi].o:null);
+ let k=0,html='';
  html+=`<div class="ex-top"><span class="ex-num">${t.dialog} ${di+1} ${t.av} ${D.length}</span><label class="tog"><input type="checkbox" id="ex-tr" ${tr?'checked':''}> ${t.tr}</label></div>`;
  html+=`<div class="dots">${D.map((_,i)=>`<i class="${i<di?'done':i===di?'now':''}"></i>`).join('')}</div>`;
  html+=`<div class="${tr?'tr-on':''}" lang="sv">`;
@@ -722,7 +728,7 @@ function render(focus){
  document.getElementById('ex-tr').onchange=e=>{tr=e.target.checked;hideTip();render()};
  panel.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>answer(b));
  const nx=document.getElementById('ex-next');
- if(nx)nx.onclick=()=>{if(di<D.length-1){di++;bi=0;fb=null;showRing(null)}else{finished=true;showRing(null)}render(true)};
+ if(nx)nx.onclick=()=>{if(di<D.length-1){di++;bi=0;fb=null}else{finished=true}render(true)};
  if(focus){const f=panel.querySelector('.opts button')||nx;if(f)f.focus({preventScroll:true})}
 }
 function answer(btn){
@@ -731,7 +737,7 @@ function answer(btn){
   if(!missed)first++;
   missed=false;
   fb={ok:true,html:`<b>${t.ok}</b> ${b[lang()]}`};
-  showRing(b.o);bi++;render(true);return;
+  bi++;render(true);return;
  }
  missed=true;
  const want=feat(b.a),got=feat(o),msgs=[];
